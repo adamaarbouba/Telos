@@ -26,3 +26,11 @@ docker compose up -d db
 uv sync
 uv run uvicorn app.main:app --reload
 ```
+
+## Migrations
+
+With the database running:
+
+```bash
+uv run alembic upgrade head
+```
