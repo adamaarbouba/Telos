@@ -1,9 +1,13 @@
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, make_url
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from app.core.config import settings
 
-engine = create_engine(settings.database_url)
+url = make_url(settings.database_url)
+if settings.db_host:
+    url = url.set(host=settings.db_host)
+
+engine = create_engine(url)
 SessionLocal = sessionmaker(bind=engine)
 
 

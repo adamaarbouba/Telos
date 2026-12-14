@@ -1,6 +1,7 @@
 from alembic import context
 
 from app.core.database import Base, engine
+from app.modules.zones import models  # noqa: F401  (registers the zone table)
 
 with engine.connect() as connection:
     context.configure(connection=connection, target_metadata=Base.metadata)
