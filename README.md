@@ -34,3 +34,9 @@ With the database running:
 ```bash
 uv run alembic upgrade head
 ```
+
+## Transaction rule
+
+Only the top-level service method commits, once, at the end. Repositories and the
+history service only add and flush. So a parcel change and its history line are saved
+together, or not at all (rollback on failure).
