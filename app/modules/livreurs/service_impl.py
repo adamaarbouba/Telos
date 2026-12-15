@@ -1,0 +1,48 @@
+from app.core.pagination import PageParams
+from app.modules.livreurs import mapper
+from app.modules.livreurs.exceptions import LivreurNotFoundException
+from app.modules.livreurs.models import Livreur
+from app.modules.livreurs.repository import LivreurRepository
+from app.modules.livreurs.schemas import LivreurRequest
+from app.modules.livreurs.service import LivreurService
+from app.modules.zones.service import ZoneService
+
+
+class LivreurServiceImpl(LivreurService):
+    """The business rules for livreurs."""
+
+    def __init__(self, repository: LivreurRepository, zone_service: ZoneService):
+        self.repository = repository
+        self.zone_service = zone_service
+
+    def create(self, data: LivreurRequest) -> Livreur:
+        self.zone_service.get(data.id_zone)  # 404 if the zone does not exist
+        livreur = mapper.to_model(data)
+        self.repository.add(livreur)
+        self.repository.commit()
+        return livreur
+
+    def get(self, livreur_id: int) -> Livreur:
+        livreur = self.repository.get(livreur_id)
+        if livreur is None:
+            raise LivreurNotFoundException(livreur_id)
+        return livreur
+
+    def list(self, params: PageParams) -> tuple[list[Livreur], int]:
+        return self.repository.list(params)
+
+    def update(self, livreur_id: int, data: LivreurRequest) -> Livreur:
+        livreur = self.get(livreur_id)
+        if data.id_zone != livreur.id_zone:
+            self.zone_service.get(data.id_zone)
+        livreur.nom = data.nom
+        livreur.prenom = data.prenom
+        livreur.telephone = data.telephone
+        livreur.vehicule = data.vehicule
+        livreur.id_zone = data.id_zone
+        self.repository.commit()
+        return livreur
+
+    def delete(self, livreur_id: int) -> None:
+        self.repository.delete(self.get(livreur_id))
+        self.repository.commit()

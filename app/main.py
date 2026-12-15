@@ -3,6 +3,7 @@ import logging
 from fastapi import FastAPI
 
 from app.core.exception_handlers import register_exception_handlers
+from app.modules.livreurs.router import router as livreurs_router
 from app.modules.zones.router import router as zones_router
 
 logging.basicConfig(
@@ -12,3 +13,4 @@ logging.basicConfig(
 app = FastAPI(title="SDMS - Smart Delivery Management System")
 register_exception_handlers(app)
 app.include_router(zones_router)
+app.include_router(livreurs_router)
