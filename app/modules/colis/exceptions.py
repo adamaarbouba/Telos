@@ -40,3 +40,7 @@ class LivreurZoneMismatchException(UnprocessableException):
 class LivreurNotAssignedException(ForbiddenException):
     def __init__(self, livreur_id: int, colis_id: int):
         super().__init__(f"Livreur {livreur_id} is not assigned to colis {colis_id}")
+
+
+class InvalidProofException(UnprocessableException):
+    pass
