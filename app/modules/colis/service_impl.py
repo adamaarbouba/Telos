@@ -56,8 +56,12 @@ class ColisServiceImpl(ColisService):
         self.destinataire_service.get(data.id_destinataire)
         self.zone_service.get(data.id_zone)
 
+        zone_changed = data.id_zone != colis.id_zone
         for field, value in data.model_dump().items():
             setattr(colis, field, value)
+        # the livreur belongs to the old zone, so the assignment no longer holds
+        if zone_changed and colis.id_livreur is not None:
+            self._cancel_assignment(colis)
         self.repository.commit()
         return colis
 
@@ -68,6 +72,11 @@ class ColisServiceImpl(ColisService):
         colis.priorite = data.priorite
         self.repository.commit()
         return colis
+
+    def _cancel_assignment(self, colis: Colis) -> None:
+        comment = f"Assignment of livreur {colis.id_livreur} cancelled: zone changed"
+        colis.id_livreur = None
+        self.historique_service.record(colis.id, colis.statut, comment)
 
     def _get_for_update(self, colis_id: int) -> Colis:
         colis = self.repository.get_for_update(colis_id)
