@@ -7,10 +7,12 @@ from app.modules.colis.exceptions import (
     ColisNotDeletableException,
     ColisNotEditableException,
     ColisNotFoundException,
+    LivreurZoneMismatchException,
 )
 from app.modules.colis.models import Colis
 from app.modules.colis.repository import ColisRepository
 from app.modules.colis.schemas import (
+    AssignLivreurRequest,
     ColisCreateRequest,
     ColisUpdateRequest,
     PrioriteUpdateRequest,
@@ -18,6 +20,7 @@ from app.modules.colis.schemas import (
 from app.modules.colis.service import ColisService
 from app.modules.destinataires.service import DestinataireService
 from app.modules.historique.service import HistoriqueService
+from app.modules.livreurs.service import LivreurService
 from app.modules.zones.service import ZoneService
 
 
@@ -31,12 +34,14 @@ class ColisServiceImpl(ColisService):
         destinataire_service: DestinataireService,
         zone_service: ZoneService,
         historique_service: HistoriqueService,
+        livreur_service: LivreurService,
     ):
         self.repository = repository
         self.client_service = client_service
         self.destinataire_service = destinataire_service
         self.zone_service = zone_service
         self.historique_service = historique_service
+        self.livreur_service = livreur_service
 
     def create(self, client_id: int, data: ColisCreateRequest) -> Colis:
         # client, destinataire and zone must exist (404 otherwise)
@@ -91,6 +96,16 @@ class ColisServiceImpl(ColisService):
             raise ColisNotDeletableException(colis.statut)
         self.repository.delete(colis)  # the database deletes its history too
         self.repository.commit()
+
+    def assign_livreur(self, colis_id: int, data: AssignLivreurRequest) -> Colis:
+        colis = self._get_for_update(colis_id)
+        livreur = self.livreur_service.get(data.id_livreur)
+        if livreur.id_zone != colis.id_zone:
+            raise LivreurZoneMismatchException(livreur.id, colis.id_zone)
+
+        colis.id_livreur = livreur.id
+        self.repository.commit()
+        return colis
 
     def _new_numero_suivi(self) -> str:
         return f"SL-{datetime.now().year}-{self.repository.next_numero():06d}"

@@ -11,6 +11,8 @@ from app.modules.destinataires.dependencies import get_destinataire_service
 from app.modules.destinataires.service import DestinataireService
 from app.modules.historique.dependencies import get_historique_service
 from app.modules.historique.service import HistoriqueService
+from app.modules.livreurs.dependencies import get_livreur_service
+from app.modules.livreurs.service import LivreurService
 from app.modules.zones.dependencies import get_zone_service
 from app.modules.zones.service import ZoneService
 
@@ -25,7 +27,13 @@ def get_colis_service(
     destinataire_service: DestinataireService = Depends(get_destinataire_service),
     zone_service: ZoneService = Depends(get_zone_service),
     historique_service: HistoriqueService = Depends(get_historique_service),
+    livreur_service: LivreurService = Depends(get_livreur_service),
 ) -> ColisService:
     return ColisServiceImpl(
-        repository, client_service, destinataire_service, zone_service, historique_service
+        repository,
+        client_service,
+        destinataire_service,
+        zone_service,
+        historique_service,
+        livreur_service,
     )

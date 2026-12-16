@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends
 from app.modules.colis import mapper
 from app.modules.colis.dependencies import get_colis_service
 from app.modules.colis.schemas import (
+    AssignLivreurRequest,
     ColisCreateRequest,
     ColisResponse,
     ColisUpdateRequest,
@@ -43,3 +44,12 @@ def update_priorite(
 @router.delete("/colis/{colis_id}", status_code=204)
 def delete_colis(colis_id: int, service: ColisService = Depends(get_colis_service)):
     service.delete(colis_id)
+
+
+@router.put("/colis/{colis_id}/livreur", response_model=ColisResponse)
+def assign_livreur(
+    colis_id: int,
+    data: AssignLivreurRequest,
+    service: ColisService = Depends(get_colis_service),
+):
+    return mapper.to_response(service.assign_livreur(colis_id, data))

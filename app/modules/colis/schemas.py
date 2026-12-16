@@ -39,6 +39,12 @@ class PrioriteUpdateRequest(BaseModel):
     priorite: Priorite
 
 
+class AssignLivreurRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id_livreur: int
+
+
 class ColisResponse(BaseModel):
     """What the API sends back."""
 

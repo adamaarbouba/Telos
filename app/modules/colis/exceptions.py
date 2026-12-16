@@ -1,4 +1,8 @@
-from app.core.exceptions import ConflictException, NotFoundException
+from app.core.exceptions import (
+    ConflictException,
+    NotFoundException,
+    UnprocessableException,
+)
 from app.modules.colis.enums import StatutColis
 
 
@@ -15,3 +19,8 @@ class ColisNotDeletableException(ConflictException):
 class ColisNotEditableException(ConflictException):
     def __init__(self, statut: StatutColis):
         super().__init__(f"This change is not allowed when the colis is {statut}")
+
+
+class LivreurZoneMismatchException(UnprocessableException):
+    def __init__(self, livreur_id: int, zone_id: int):
+        super().__init__(f"Livreur {livreur_id} does not work in zone {zone_id}")

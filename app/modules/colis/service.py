@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 
 from app.modules.colis.models import Colis
 from app.modules.colis.schemas import (
+    AssignLivreurRequest,
     ColisCreateRequest,
     ColisUpdateRequest,
     PrioriteUpdateRequest,
@@ -22,3 +23,6 @@ class ColisService(ABC):
 
     @abstractmethod
     def delete(self, colis_id: int) -> None: ...
+
+    @abstractmethod
+    def assign_livreur(self, colis_id: int, data: AssignLivreurRequest) -> Colis: ...
