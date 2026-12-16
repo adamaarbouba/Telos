@@ -26,6 +26,11 @@ class ColisNotAssignableException(ConflictException):
         super().__init__(f"A livreur cannot be assigned when the colis is {statut}")
 
 
+class InvalidTransitionException(ConflictException):
+    def __init__(self, current: StatutColis, target: StatutColis):
+        super().__init__(f"A colis cannot go from {current} to {target}")
+
+
 class LivreurZoneMismatchException(UnprocessableException):
     def __init__(self, livreur_id: int, zone_id: int):
         super().__init__(f"Livreur {livreur_id} does not work in zone {zone_id}")
