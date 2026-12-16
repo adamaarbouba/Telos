@@ -1,5 +1,6 @@
 from app.core.exceptions import (
     ConflictException,
+    ForbiddenException,
     NotFoundException,
     UnprocessableException,
 )
@@ -34,3 +35,8 @@ class InvalidTransitionException(ConflictException):
 class LivreurZoneMismatchException(UnprocessableException):
     def __init__(self, livreur_id: int, zone_id: int):
         super().__init__(f"Livreur {livreur_id} does not work in zone {zone_id}")
+
+
+class LivreurNotAssignedException(ForbiddenException):
+    def __init__(self, livreur_id: int, colis_id: int):
+        super().__init__(f"Livreur {livreur_id} is not assigned to colis {colis_id}")

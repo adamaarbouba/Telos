@@ -9,6 +9,7 @@ from app.modules.colis.exceptions import (
     ColisNotEditableException,
     ColisNotFoundException,
     InvalidTransitionException,
+    LivreurNotAssignedException,
     LivreurZoneMismatchException,
 )
 from app.modules.colis.models import Colis
@@ -86,6 +87,12 @@ class ColisServiceImpl(ColisService):
         self.repository.commit()
         return colis
 
+    def _get_assigned(self, livreur_id: int, colis_id: int) -> Colis:
+        colis = self._get_for_update(colis_id)
+        if colis.id_livreur != livreur_id:
+            raise LivreurNotAssignedException(livreur_id, colis_id)
+        return colis
+
     def _cancel_assignment(self, colis: Colis) -> None:
         comment = f"Assignment of livreur {colis.id_livreur} cancelled: zone changed"
         colis.id_livreur = None
@@ -121,7 +128,8 @@ class ColisServiceImpl(ColisService):
     def advance_status(
         self, livreur_id: int, colis_id: int, data: StatutUpdateRequest
     ) -> Colis:
-        colis = self._get_for_update(colis_id)
+        # this also means COLLECTE is impossible while no livreur is assigned
+        colis = self._get_assigned(livreur_id, colis_id)
         if not is_allowed(colis.statut, data.statut):
             raise InvalidTransitionException(colis.statut, data.statut)
 
