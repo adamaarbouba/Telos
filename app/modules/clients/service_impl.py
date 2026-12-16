@@ -1,6 +1,8 @@
 from app.core.pagination import PageParams
+from app.core.ports import ColisUsageChecker
 from app.modules.clients import mapper
 from app.modules.clients.exceptions import (
+    ClientInUseException,
     ClientNotFoundException,
     EmailAlreadyUsedException,
 )
@@ -13,8 +15,9 @@ from app.modules.clients.service import ClientService
 class ClientServiceImpl(ClientService):
     """The business rules for clients."""
 
-    def __init__(self, repository: ClientRepository):
+    def __init__(self, repository: ClientRepository, colis_checker: ColisUsageChecker):
         self.repository = repository
+        self.colis_checker = colis_checker
 
     def create(self, data: ClientRequest) -> ClientExpediteur:
         self._check_email_is_free(data.email)
@@ -45,7 +48,10 @@ class ClientServiceImpl(ClientService):
         return client
 
     def delete(self, client_id: int) -> None:
-        self.repository.delete(self.get(client_id))
+        client = self.get(client_id)
+        if self.colis_checker.exists_for_client(client_id):
+            raise ClientInUseException(client_id)
+        self.repository.delete(client)
         self.repository.commit()
 
     def _check_email_is_free(self, email: str) -> None:

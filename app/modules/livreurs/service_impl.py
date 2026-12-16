@@ -1,6 +1,10 @@
 from app.core.pagination import PageParams
+from app.core.ports import ColisUsageChecker
 from app.modules.livreurs import mapper
-from app.modules.livreurs.exceptions import LivreurNotFoundException
+from app.modules.livreurs.exceptions import (
+    LivreurInUseException,
+    LivreurNotFoundException,
+)
 from app.modules.livreurs.models import Livreur
 from app.modules.livreurs.repository import LivreurRepository
 from app.modules.livreurs.schemas import LivreurRequest
@@ -11,9 +15,15 @@ from app.modules.zones.service import ZoneService
 class LivreurServiceImpl(LivreurService):
     """The business rules for livreurs."""
 
-    def __init__(self, repository: LivreurRepository, zone_service: ZoneService):
+    def __init__(
+        self,
+        repository: LivreurRepository,
+        zone_service: ZoneService,
+        colis_checker: ColisUsageChecker,
+    ):
         self.repository = repository
         self.zone_service = zone_service
+        self.colis_checker = colis_checker
 
     def create(self, data: LivreurRequest) -> Livreur:
         self.zone_service.get(data.id_zone)  # 404 if the zone does not exist
@@ -44,5 +54,8 @@ class LivreurServiceImpl(LivreurService):
         return livreur
 
     def delete(self, livreur_id: int) -> None:
-        self.repository.delete(self.get(livreur_id))
+        livreur = self.get(livreur_id)
+        if self.colis_checker.exists_for_livreur(livreur_id):
+            raise LivreurInUseException(livreur_id)
+        self.repository.delete(livreur)
         self.repository.commit()

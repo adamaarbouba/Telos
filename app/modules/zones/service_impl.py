@@ -1,7 +1,9 @@
 from app.core.pagination import PageParams
+from app.core.ports import ColisUsageChecker, LivreurUsageChecker
 from app.modules.zones import mapper
 from app.modules.zones.exceptions import (
     CodePostalAlreadyUsedException,
+    ZoneInUseException,
     ZoneNotFoundException,
 )
 from app.modules.zones.models import Zone
@@ -13,8 +15,15 @@ from app.modules.zones.service import ZoneService
 class ZoneServiceImpl(ZoneService):
     """The business rules for zones."""
 
-    def __init__(self, repository: ZoneRepository):
+    def __init__(
+        self,
+        repository: ZoneRepository,
+        livreur_checker: LivreurUsageChecker,
+        colis_checker: ColisUsageChecker,
+    ):
         self.repository = repository
+        self.livreur_checker = livreur_checker
+        self.colis_checker = colis_checker
 
     def create(self, data: ZoneRequest) -> Zone:
         self._check_code_postal_is_free(data.code_postal)
@@ -42,7 +51,12 @@ class ZoneServiceImpl(ZoneService):
         return zone
 
     def delete(self, zone_id: int) -> None:
-        self.repository.delete(self.get(zone_id))
+        zone = self.get(zone_id)
+        if self.livreur_checker.exists_for_zone(zone_id):
+            raise ZoneInUseException(zone_id, "it has livreurs")
+        if self.colis_checker.exists_for_zone(zone_id):
+            raise ZoneInUseException(zone_id, "linked to a colis")
+        self.repository.delete(zone)
         self.repository.commit()
 
     def _check_code_postal_is_free(self, code_postal: str) -> None:

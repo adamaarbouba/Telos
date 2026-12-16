@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import exists, select
 from sqlalchemy.orm import Session
 
 from app.core.pagination import PageParams, paginate
@@ -16,6 +16,9 @@ class LivreurRepository:
 
     def list(self, params: PageParams) -> tuple[list[Livreur], int]:
         return paginate(self.db, select(Livreur).order_by(Livreur.id), params)
+
+    def exists_for_zone(self, zone_id: int) -> bool:
+        return self.db.scalar(select(exists().where(Livreur.id_zone == zone_id)))
 
     def add(self, livreur: Livreur) -> None:
         self.db.add(livreur)

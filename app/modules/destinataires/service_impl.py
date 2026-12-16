@@ -1,6 +1,10 @@
 from app.core.pagination import PageParams
+from app.core.ports import ColisUsageChecker
 from app.modules.destinataires import mapper
-from app.modules.destinataires.exceptions import DestinataireNotFoundException
+from app.modules.destinataires.exceptions import (
+    DestinataireInUseException,
+    DestinataireNotFoundException,
+)
 from app.modules.destinataires.models import Destinataire
 from app.modules.destinataires.repository import DestinataireRepository
 from app.modules.destinataires.schemas import DestinataireRequest
@@ -10,8 +14,11 @@ from app.modules.destinataires.service import DestinataireService
 class DestinataireServiceImpl(DestinataireService):
     """The business rules for destinataires."""
 
-    def __init__(self, repository: DestinataireRepository):
+    def __init__(
+        self, repository: DestinataireRepository, colis_checker: ColisUsageChecker
+    ):
         self.repository = repository
+        self.colis_checker = colis_checker
 
     def create(self, data: DestinataireRequest) -> Destinataire:
         destinataire = mapper.to_model(data)
@@ -39,5 +46,8 @@ class DestinataireServiceImpl(DestinataireService):
         return destinataire
 
     def delete(self, destinataire_id: int) -> None:
-        self.repository.delete(self.get(destinataire_id))
+        destinataire = self.get(destinataire_id)
+        if self.colis_checker.exists_for_destinataire(destinataire_id):
+            raise DestinataireInUseException(destinataire_id)
+        self.repository.delete(destinataire)
         self.repository.commit()

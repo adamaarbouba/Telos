@@ -1,6 +1,7 @@
-from sqlalchemy import Sequence
+from sqlalchemy import Sequence, exists, select
 from sqlalchemy.orm import Session
 
+from app.modules.colis.enums import StatutColis
 from app.modules.colis.models import Colis
 
 # Counter that lives in PostgreSQL: two parcels can never get the same number,
@@ -19,6 +20,26 @@ class ColisRepository:
 
     def get(self, colis_id: int) -> Colis | None:
         return self.db.get(Colis, colis_id)
+
+    def _exists(self, condition) -> bool:
+        return self.db.scalar(select(exists().where(condition)))
+
+    def exists_for_zone(self, zone_id: int) -> bool:
+        return self._exists(Colis.id_zone == zone_id)
+
+    def exists_for_client(self, client_id: int) -> bool:
+        return self._exists(Colis.id_client_expediteur == client_id)
+
+    def exists_for_destinataire(self, destinataire_id: int) -> bool:
+        return self._exists(Colis.id_destinataire == destinataire_id)
+
+    def exists_for_livreur(self, livreur_id: int) -> bool:
+        return self._exists(Colis.id_livreur == livreur_id)
+
+    def has_undelivered_for_livreur(self, livreur_id: int) -> bool:
+        return self._exists(
+            (Colis.id_livreur == livreur_id) & (Colis.statut != StatutColis.LIVRE)
+        )
 
     def add(self, colis: Colis) -> None:
         self.db.add(colis)
