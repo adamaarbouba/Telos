@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from typing import BinaryIO
 
 from app.modules.colis.models import Colis
 from app.modules.colis.schemas import (
@@ -32,3 +33,6 @@ class ColisService(ABC):
     def advance_status(
         self, livreur_id: int, colis_id: int, data: StatutUpdateRequest
     ) -> Colis: ...
+
+    @abstractmethod
+    def upload_proof(self, livreur_id: int, colis_id: int, file: BinaryIO) -> Colis: ...

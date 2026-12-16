@@ -6,6 +6,7 @@ class Settings(BaseSettings):
 
     database_url: str
     db_host: str | None = None  # set by Docker Compose
+    upload_dir: str = "uploads"  # where proof files are kept
 
 
 settings = Settings()

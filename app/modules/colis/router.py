@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, UploadFile
 
 from app.modules.colis import mapper
 from app.modules.colis.dependencies import get_colis_service
@@ -66,3 +66,15 @@ def advance_status(
     service: ColisService = Depends(get_colis_service),
 ):
     return mapper.to_response(service.advance_status(livreur_id, colis_id, data))
+
+
+@router.put(
+    "/livreurs/{livreur_id}/colis/{colis_id}/preuve", response_model=ColisResponse
+)
+def upload_proof(
+    livreur_id: int,
+    colis_id: int,
+    file: UploadFile,
+    service: ColisService = Depends(get_colis_service),
+):
+    return mapper.to_response(service.upload_proof(livreur_id, colis_id, file.file))

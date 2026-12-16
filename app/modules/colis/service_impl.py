@@ -1,4 +1,7 @@
 from datetime import datetime
+from typing import BinaryIO
+
+from app.core.storage import FileStorage
 
 from app.modules.clients.service import ClientService
 from app.modules.colis import mapper
@@ -13,6 +16,7 @@ from app.modules.colis.exceptions import (
     LivreurZoneMismatchException,
 )
 from app.modules.colis.models import Colis
+from app.modules.colis.proof import read_proof
 from app.modules.colis.repository import ColisRepository
 from app.modules.colis.schemas import (
     AssignLivreurRequest,
@@ -43,6 +47,7 @@ class ColisServiceImpl(ColisService):
         zone_service: ZoneService,
         historique_service: HistoriqueService,
         livreur_service: LivreurService,
+        storage: FileStorage,
     ):
         self.repository = repository
         self.client_service = client_service
@@ -50,6 +55,7 @@ class ColisServiceImpl(ColisService):
         self.zone_service = zone_service
         self.historique_service = historique_service
         self.livreur_service = livreur_service
+        self.storage = storage
 
     def create(self, client_id: int, data: ColisCreateRequest) -> Colis:
         # client, destinataire and zone must exist (404 otherwise)
@@ -136,6 +142,24 @@ class ColisServiceImpl(ColisService):
         colis.statut = data.statut
         self.historique_service.record(colis.id, data.statut, data.commentaire)
         self.repository.commit()
+        return colis
+
+    def upload_proof(self, livreur_id: int, colis_id: int, file: BinaryIO) -> Colis:
+        colis = self._get_assigned(livreur_id, colis_id)
+        content, extension = read_proof(file)
+
+        # new file, then commit, then remove the old file: the database never
+        # points to a file that does not exist
+        old_path = colis.chemin_preuve_livraison
+        new_path = self.storage.save(content, extension)
+        try:
+            colis.chemin_preuve_livraison = new_path
+            self.repository.commit()
+        except Exception:
+            self.storage.delete(new_path)
+            raise
+        if old_path:
+            self.storage.delete(old_path)
         return colis
 
     def _new_numero_suivi(self) -> str:

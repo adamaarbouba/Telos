@@ -2,6 +2,7 @@ from fastapi import Depends
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.storage import FileStorage, get_file_storage
 from app.modules.clients.dependencies import get_client_service
 from app.modules.clients.service import ClientService
 from app.modules.colis.repository import ColisRepository
@@ -28,6 +29,7 @@ def get_colis_service(
     zone_service: ZoneService = Depends(get_zone_service),
     historique_service: HistoriqueService = Depends(get_historique_service),
     livreur_service: LivreurService = Depends(get_livreur_service),
+    storage: FileStorage = Depends(get_file_storage),
 ) -> ColisService:
     return ColisServiceImpl(
         repository,
@@ -36,4 +38,5 @@ def get_colis_service(
         zone_service,
         historique_service,
         livreur_service,
+        storage,
     )
