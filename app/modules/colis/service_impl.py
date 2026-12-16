@@ -4,6 +4,7 @@ from app.modules.clients.service import ClientService
 from app.modules.colis import mapper
 from app.modules.colis.enums import StatutColis
 from app.modules.colis.exceptions import (
+    ColisNotAssignableException,
     ColisNotDeletableException,
     ColisNotEditableException,
     ColisNotFoundException,
@@ -22,6 +23,9 @@ from app.modules.destinataires.service import DestinataireService
 from app.modules.historique.service import HistoriqueService
 from app.modules.livreurs.service import LivreurService
 from app.modules.zones.service import ZoneService
+
+
+ASSIGNABLE_STATUSES = (StatutColis.CREE, StatutColis.COLLECTE, StatutColis.EN_STOCK)
 
 
 class ColisServiceImpl(ColisService):
@@ -99,11 +103,15 @@ class ColisServiceImpl(ColisService):
 
     def assign_livreur(self, colis_id: int, data: AssignLivreurRequest) -> Colis:
         colis = self._get_for_update(colis_id)
+        if colis.statut not in ASSIGNABLE_STATUSES:
+            raise ColisNotAssignableException(colis.statut)
         livreur = self.livreur_service.get(data.id_livreur)
         if livreur.id_zone != colis.id_zone:
             raise LivreurZoneMismatchException(livreur.id, colis.id_zone)
 
         colis.id_livreur = livreur.id
+        comment = f"Assigned to livreur {livreur.id} ({livreur.prenom} {livreur.nom})"
+        self.historique_service.record(colis.id, colis.statut, comment)
         self.repository.commit()
         return colis
 
