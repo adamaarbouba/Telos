@@ -4,6 +4,7 @@ from app.modules.livreurs import mapper
 from app.modules.livreurs.exceptions import (
     LivreurInUseException,
     LivreurNotFoundException,
+    LivreurZoneChangeForbiddenException,
 )
 from app.modules.livreurs.models import Livreur
 from app.modules.livreurs.repository import LivreurRepository
@@ -44,7 +45,9 @@ class LivreurServiceImpl(LivreurService):
     def update(self, livreur_id: int, data: LivreurRequest) -> Livreur:
         livreur = self.get(livreur_id)
         if data.id_zone != livreur.id_zone:
-            self.zone_service.get(data.id_zone)
+            self.zone_service.get(data.id_zone)  # 404 if the new zone does not exist
+            if self.colis_checker.has_undelivered_for_livreur(livreur_id):
+                raise LivreurZoneChangeForbiddenException(livreur_id)
         livreur.nom = data.nom
         livreur.prenom = data.prenom
         livreur.telephone = data.telephone
