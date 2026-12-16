@@ -14,6 +14,8 @@ from app.modules.colis.exceptions import (
     InvalidTransitionException,
     LivreurNotAssignedException,
     LivreurZoneMismatchException,
+    ProofNotAllowedException,
+    ProofRequiredException,
 )
 from app.modules.colis.models import Colis
 from app.modules.colis.proof import read_proof
@@ -138,6 +140,8 @@ class ColisServiceImpl(ColisService):
         colis = self._get_assigned(livreur_id, colis_id)
         if not is_allowed(colis.statut, data.statut):
             raise InvalidTransitionException(colis.statut, data.statut)
+        if data.statut == StatutColis.LIVRE and not colis.chemin_preuve_livraison:
+            raise ProofRequiredException()
 
         colis.statut = data.statut
         self.historique_service.record(colis.id, data.statut, data.commentaire)
@@ -146,6 +150,8 @@ class ColisServiceImpl(ColisService):
 
     def upload_proof(self, livreur_id: int, colis_id: int, file: BinaryIO) -> Colis:
         colis = self._get_assigned(livreur_id, colis_id)
+        if colis.statut != StatutColis.EN_TRANSIT:
+            raise ProofNotAllowedException(colis.statut)
         content, extension = read_proof(file)
 
         # new file, then commit, then remove the old file: the database never

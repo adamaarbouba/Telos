@@ -44,3 +44,13 @@ class LivreurNotAssignedException(ForbiddenException):
 
 class InvalidProofException(UnprocessableException):
     pass
+
+
+class ProofNotAllowedException(ConflictException):
+    def __init__(self, statut: StatutColis):
+        super().__init__(f"A proof can only be uploaded at EN_TRANSIT, not {statut}")
+
+
+class ProofRequiredException(UnprocessableException):
+    def __init__(self):
+        super().__init__("A proof of delivery is required before LIVRE")
