@@ -20,6 +20,25 @@ class ColisCreateRequest(BaseModel):
     id_zone: int
 
 
+class ColisUpdateRequest(BaseModel):
+    """The fields that can still change. Anything else (statut, numero, client,
+    date) is refused with 422."""
+
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+
+    description: str = Field(min_length=1)
+    poids: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
+    ville_destination: str = Field(min_length=1, max_length=100)
+    id_destinataire: int
+    id_zone: int
+
+
+class PrioriteUpdateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    priorite: Priorite
+
+
 class ColisResponse(BaseModel):
     """What the API sends back."""
 
