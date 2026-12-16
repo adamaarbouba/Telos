@@ -8,6 +8,7 @@ from app.modules.colis.schemas import (
     ColisResponse,
     ColisUpdateRequest,
     PrioriteUpdateRequest,
+    StatutUpdateRequest,
 )
 from app.modules.colis.service import ColisService
 
@@ -53,3 +54,15 @@ def assign_livreur(
     service: ColisService = Depends(get_colis_service),
 ):
     return mapper.to_response(service.assign_livreur(colis_id, data))
+
+
+@router.patch(
+    "/livreurs/{livreur_id}/colis/{colis_id}/statut", response_model=ColisResponse
+)
+def advance_status(
+    livreur_id: int,
+    colis_id: int,
+    data: StatutUpdateRequest,
+    service: ColisService = Depends(get_colis_service),
+):
+    return mapper.to_response(service.advance_status(livreur_id, colis_id, data))

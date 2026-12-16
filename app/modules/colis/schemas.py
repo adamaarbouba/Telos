@@ -45,6 +45,13 @@ class AssignLivreurRequest(BaseModel):
     id_livreur: int
 
 
+class StatutUpdateRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+
+    statut: StatutColis
+    commentaire: str | None = None
+
+
 class ColisResponse(BaseModel):
     """What the API sends back."""
 

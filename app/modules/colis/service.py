@@ -6,6 +6,7 @@ from app.modules.colis.schemas import (
     ColisCreateRequest,
     ColisUpdateRequest,
     PrioriteUpdateRequest,
+    StatutUpdateRequest,
 )
 
 
@@ -26,3 +27,8 @@ class ColisService(ABC):
 
     @abstractmethod
     def assign_livreur(self, colis_id: int, data: AssignLivreurRequest) -> Colis: ...
+
+    @abstractmethod
+    def advance_status(
+        self, livreur_id: int, colis_id: int, data: StatutUpdateRequest
+    ) -> Colis: ...

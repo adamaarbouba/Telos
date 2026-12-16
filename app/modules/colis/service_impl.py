@@ -8,6 +8,7 @@ from app.modules.colis.exceptions import (
     ColisNotDeletableException,
     ColisNotEditableException,
     ColisNotFoundException,
+    InvalidTransitionException,
     LivreurZoneMismatchException,
 )
 from app.modules.colis.models import Colis
@@ -17,8 +18,10 @@ from app.modules.colis.schemas import (
     ColisCreateRequest,
     ColisUpdateRequest,
     PrioriteUpdateRequest,
+    StatutUpdateRequest,
 )
 from app.modules.colis.service import ColisService
+from app.modules.colis.transitions import is_allowed
 from app.modules.destinataires.service import DestinataireService
 from app.modules.historique.service import HistoriqueService
 from app.modules.livreurs.service import LivreurService
@@ -112,6 +115,18 @@ class ColisServiceImpl(ColisService):
         colis.id_livreur = livreur.id
         comment = f"Assigned to livreur {livreur.id} ({livreur.prenom} {livreur.nom})"
         self.historique_service.record(colis.id, colis.statut, comment)
+        self.repository.commit()
+        return colis
+
+    def advance_status(
+        self, livreur_id: int, colis_id: int, data: StatutUpdateRequest
+    ) -> Colis:
+        colis = self._get_for_update(colis_id)
+        if not is_allowed(colis.statut, data.statut):
+            raise InvalidTransitionException(colis.statut, data.statut)
+
+        colis.statut = data.statut
+        self.historique_service.record(colis.id, data.statut, data.commentaire)
         self.repository.commit()
         return colis
 
