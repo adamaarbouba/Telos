@@ -2,7 +2,12 @@ from fastapi import APIRouter, Depends
 
 from app.modules.colis import mapper
 from app.modules.colis.dependencies import get_colis_service
-from app.modules.colis.schemas import ColisCreateRequest, ColisResponse
+from app.modules.colis.schemas import (
+    ColisCreateRequest,
+    ColisResponse,
+    ColisUpdateRequest,
+    PrioriteUpdateRequest,
+)
 from app.modules.colis.service import ColisService
 
 router = APIRouter(tags=["colis"])
@@ -15,3 +20,21 @@ def create_colis(
     service: ColisService = Depends(get_colis_service),
 ):
     return mapper.to_response(service.create(client_id, data))
+
+
+@router.put("/colis/{colis_id}", response_model=ColisResponse)
+def update_colis(
+    colis_id: int,
+    data: ColisUpdateRequest,
+    service: ColisService = Depends(get_colis_service),
+):
+    return mapper.to_response(service.update(colis_id, data))
+
+
+@router.patch("/colis/{colis_id}/priorite", response_model=ColisResponse)
+def update_priorite(
+    colis_id: int,
+    data: PrioriteUpdateRequest,
+    service: ColisService = Depends(get_colis_service),
+):
+    return mapper.to_response(service.update_priorite(colis_id, data))

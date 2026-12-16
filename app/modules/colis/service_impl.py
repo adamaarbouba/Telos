@@ -3,9 +3,17 @@ from datetime import datetime
 from app.modules.clients.service import ClientService
 from app.modules.colis import mapper
 from app.modules.colis.enums import StatutColis
+from app.modules.colis.exceptions import (
+    ColisNotEditableException,
+    ColisNotFoundException,
+)
 from app.modules.colis.models import Colis
 from app.modules.colis.repository import ColisRepository
-from app.modules.colis.schemas import ColisCreateRequest
+from app.modules.colis.schemas import (
+    ColisCreateRequest,
+    ColisUpdateRequest,
+    PrioriteUpdateRequest,
+)
 from app.modules.colis.service import ColisService
 from app.modules.destinataires.service import DestinataireService
 from app.modules.historique.service import HistoriqueService
@@ -39,6 +47,32 @@ class ColisServiceImpl(ColisService):
         self.repository.add(colis)
         self.historique_service.record(colis.id, StatutColis.CREE, "Colis created")
         self.repository.commit()  # colis and history line are saved together
+        return colis
+
+    def update(self, colis_id: int, data: ColisUpdateRequest) -> Colis:
+        colis = self._get_for_update(colis_id)
+        if colis.statut != StatutColis.CREE:
+            raise ColisNotEditableException(colis.statut)
+        self.destinataire_service.get(data.id_destinataire)
+        self.zone_service.get(data.id_zone)
+
+        for field, value in data.model_dump().items():
+            setattr(colis, field, value)
+        self.repository.commit()
+        return colis
+
+    def update_priorite(self, colis_id: int, data: PrioriteUpdateRequest) -> Colis:
+        colis = self._get_for_update(colis_id)
+        if colis.statut == StatutColis.LIVRE:
+            raise ColisNotEditableException(colis.statut)
+        colis.priorite = data.priorite
+        self.repository.commit()
+        return colis
+
+    def _get_for_update(self, colis_id: int) -> Colis:
+        colis = self.repository.get_for_update(colis_id)
+        if colis is None:
+            raise ColisNotFoundException(colis_id)
         return colis
 
     def _new_numero_suivi(self) -> str:

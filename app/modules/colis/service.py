@@ -1,7 +1,11 @@
 from abc import ABC, abstractmethod
 
 from app.modules.colis.models import Colis
-from app.modules.colis.schemas import ColisCreateRequest
+from app.modules.colis.schemas import (
+    ColisCreateRequest,
+    ColisUpdateRequest,
+    PrioriteUpdateRequest,
+)
 
 
 class ColisService(ABC):
@@ -9,3 +13,9 @@ class ColisService(ABC):
 
     @abstractmethod
     def create(self, client_id: int, data: ColisCreateRequest) -> Colis: ...
+
+    @abstractmethod
+    def update(self, colis_id: int, data: ColisUpdateRequest) -> Colis: ...
+
+    @abstractmethod
+    def update_priorite(self, colis_id: int, data: PrioriteUpdateRequest) -> Colis: ...
