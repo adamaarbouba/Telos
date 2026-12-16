@@ -4,6 +4,7 @@ from app.modules.clients.service import ClientService
 from app.modules.colis import mapper
 from app.modules.colis.enums import StatutColis
 from app.modules.colis.exceptions import (
+    ColisNotDeletableException,
     ColisNotEditableException,
     ColisNotFoundException,
 )
@@ -86,6 +87,8 @@ class ColisServiceImpl(ColisService):
 
     def delete(self, colis_id: int) -> None:
         colis = self._get_for_update(colis_id)
+        if colis.statut != StatutColis.CREE:
+            raise ColisNotDeletableException(colis.statut)
         self.repository.delete(colis)  # the database deletes its history too
         self.repository.commit()
 
