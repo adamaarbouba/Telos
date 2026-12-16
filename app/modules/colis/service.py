@@ -19,3 +19,6 @@ class ColisService(ABC):
 
     @abstractmethod
     def update_priorite(self, colis_id: int, data: PrioriteUpdateRequest) -> Colis: ...
+
+    @abstractmethod
+    def delete(self, colis_id: int) -> None: ...

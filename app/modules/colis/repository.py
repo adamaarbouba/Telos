@@ -50,5 +50,8 @@ class ColisRepository:
         self.db.flush()
         self.db.refresh(colis)  # load values chosen by the database (date_creation)
 
+    def delete(self, colis: Colis) -> None:
+        self.db.delete(colis)
+
     def commit(self) -> None:
         self.db.commit()

@@ -84,5 +84,10 @@ class ColisServiceImpl(ColisService):
             raise ColisNotFoundException(colis_id)
         return colis
 
+    def delete(self, colis_id: int) -> None:
+        colis = self._get_for_update(colis_id)
+        self.repository.delete(colis)  # the database deletes its history too
+        self.repository.commit()
+
     def _new_numero_suivi(self) -> str:
         return f"SL-{datetime.now().year}-{self.repository.next_numero():06d}"

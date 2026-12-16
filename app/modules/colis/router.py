@@ -38,3 +38,8 @@ def update_priorite(
     service: ColisService = Depends(get_colis_service),
 ):
     return mapper.to_response(service.update_priorite(colis_id, data))
+
+
+@router.delete("/colis/{colis_id}", status_code=204)
+def delete_colis(colis_id: int, service: ColisService = Depends(get_colis_service)):
+    service.delete(colis_id)
