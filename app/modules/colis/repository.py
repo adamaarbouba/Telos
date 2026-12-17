@@ -1,7 +1,8 @@
-from sqlalchemy import Sequence, exists, select
+from sqlalchemy import Select, Sequence, exists, func, select
 from sqlalchemy.orm import Session
 
 from app.modules.colis.enums import StatutColis
+from app.modules.colis.filters import ColisFilters
 from app.modules.colis.models import Colis
 
 # Counter that lives in PostgreSQL: two parcels can never get the same number,
@@ -24,6 +25,21 @@ class ColisRepository:
     def get_for_update(self, colis_id: int) -> Colis | None:
         # locks the row until commit, so two changes cannot run at the same time
         return self.db.get(Colis, colis_id, with_for_update=True)
+
+    def _filtered(self, filters: ColisFilters) -> Select:
+        query = select(Colis)
+        if filters.statut:
+            query = query.where(Colis.statut == filters.statut)
+        if filters.id_zone is not None:
+            query = query.where(Colis.id_zone == filters.id_zone)
+        if filters.ville:
+            city = func.lower(Colis.ville_destination)
+            query = query.where(city == filters.ville.lower())
+        if filters.priorite:
+            query = query.where(Colis.priorite == filters.priorite)
+        if filters.id_livreur is not None:
+            query = query.where(Colis.id_livreur == filters.id_livreur)
+        return query
 
     def _exists(self, condition) -> bool:
         return self.db.scalar(select(exists().where(condition)))
