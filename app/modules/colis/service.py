@@ -62,3 +62,6 @@ class ColisService(ABC):
 
     @abstractmethod
     def track(self, numero_suivi: str) -> tuple[Colis, list[HistoriqueLivraison]]: ...
+
+    @abstractmethod
+    def history(self, colis_id: int) -> list[HistoriqueLivraison]: ...

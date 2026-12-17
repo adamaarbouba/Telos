@@ -15,7 +15,7 @@ from app.modules.colis.schemas import (
 )
 from app.modules.colis.service import ColisService
 from app.modules.historique import mapper as historique_mapper
-from app.modules.historique.schemas import SuiviResponse
+from app.modules.historique.schemas import HistoriqueResponse, SuiviResponse
 
 router = APIRouter(tags=["colis"])
 
@@ -150,3 +150,8 @@ def track_colis(
         statut=colis.statut,
         historique=[historique_mapper.to_suivi_entry(x) for x in history],
     )
+
+
+@router.get("/colis/{colis_id}/historique", response_model=list[HistoriqueResponse])
+def get_history(colis_id: int, service: ColisService = Depends(get_colis_service)):
+    return [historique_mapper.to_response(x) for x in service.history(colis_id)]

@@ -106,6 +106,10 @@ class ColisServiceImpl(ColisService):
             raise TrackingNumberNotFoundException(numero_suivi)
         return colis, self.historique_service.list_for_colis(colis.id)
 
+    def history(self, colis_id: int) -> list[HistoriqueLivraison]:
+        self.get(colis_id)  # 404 if unknown
+        return self.historique_service.list_for_colis(colis_id)
+
     def update(self, colis_id: int, data: ColisUpdateRequest) -> Colis:
         colis = self._get_for_update(colis_id)
         if colis.statut != StatutColis.CREE:
