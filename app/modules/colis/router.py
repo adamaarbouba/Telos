@@ -111,3 +111,16 @@ def upload_proof(
     service: ColisService = Depends(get_colis_service),
 ):
     return mapper.to_response(service.upload_proof(livreur_id, colis_id, file.file))
+
+
+@router.get("/livreurs/{livreur_id}/colis", response_model=Page[ColisResponse])
+def list_livreur_colis(
+    livreur_id: int,
+    priorite: Priorite | None = None,
+    id_zone: int | None = None,
+    ville: str | None = None,
+    params: PageParams = Depends(),
+    service: ColisService = Depends(get_colis_service),
+):
+    filters = ColisFilters(priorite=priorite, id_zone=id_zone, ville=ville)
+    return to_page(service.search_for_livreur(livreur_id, filters, params), params)
