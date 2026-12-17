@@ -26,8 +26,9 @@ def colis_filters(
     ville: str | None = None,
     priorite: Priorite | None = None,
     id_livreur: int | None = None,
+    q: str | None = None,
 ) -> ColisFilters:
-    return ColisFilters(statut, id_zone, ville, priorite, id_livreur)
+    return ColisFilters(statut, id_zone, ville, priorite, id_livreur, q=q)
 
 
 def to_page(result: tuple, params: PageParams) -> Page[ColisResponse]:

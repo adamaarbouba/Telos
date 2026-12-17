@@ -20,6 +20,7 @@ class ColisFilters:
     id_livreur: int | None = None
     id_client: int | None = None
     etat: ColisEtat | None = None
+    q: str | None = None
 
 
 class ColisSort(StrEnum):

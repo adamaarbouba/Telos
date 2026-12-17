@@ -1,4 +1,4 @@
-from sqlalchemy import Select, Sequence, exists, func, select
+from sqlalchemy import Select, Sequence, exists, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.pagination import PageParams, paginate
@@ -60,6 +60,12 @@ class ColisRepository:
             query = query.where(Colis.statut == StatutColis.LIVRE)
         if filters.etat == ColisEtat.EN_COURS:
             query = query.where(Colis.statut != StatutColis.LIVRE)
+        if filters.q:
+            columns = (Colis.numero_suivi, Colis.description, Colis.ville_destination)
+            # autoescape: "%" and "_" typed by the user are searched as plain text
+            query = query.where(
+                or_(*(c.icontains(filters.q, autoescape=True) for c in columns))
+            )
         return query
 
     def _exists(self, condition) -> bool:
