@@ -1,6 +1,8 @@
 from abc import ABC, abstractmethod
 from typing import BinaryIO
 
+from app.core.pagination import PageParams
+from app.modules.colis.filters import ColisFilters, ColisSort
 from app.modules.colis.models import Colis
 from app.modules.colis.schemas import (
     AssignLivreurRequest,
@@ -36,3 +38,11 @@ class ColisService(ABC):
 
     @abstractmethod
     def upload_proof(self, livreur_id: int, colis_id: int, file: BinaryIO) -> Colis: ...
+
+    @abstractmethod
+    def get(self, colis_id: int) -> Colis: ...
+
+    @abstractmethod
+    def search(
+        self, filters: ColisFilters, sort: ColisSort, params: PageParams
+    ) -> tuple[list[Colis], int]: ...

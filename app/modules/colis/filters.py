@@ -13,3 +13,16 @@ class ColisFilters:
     ville: str | None = None
     priorite: Priorite | None = None
     id_livreur: int | None = None
+
+
+class ColisSort(StrEnum):
+    """The only accepted sort values. A leading "-" means descending."""
+
+    DATE_ASC = "date_creation"
+    DATE_DESC = "-date_creation"
+    PRIORITE_ASC = "priorite"
+    PRIORITE_DESC = "-priorite"
+    STATUT_ASC = "statut"
+    STATUT_DESC = "-statut"
+    VILLE_ASC = "ville_destination"
+    VILLE_DESC = "-ville_destination"

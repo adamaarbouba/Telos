@@ -1,8 +1,10 @@
 from sqlalchemy import Select, Sequence, exists, func, select
 from sqlalchemy.orm import Session
 
+from app.core.pagination import PageParams, paginate
+
 from app.modules.colis.enums import StatutColis
-from app.modules.colis.filters import ColisFilters
+from app.modules.colis.filters import ColisFilters, ColisSort
 from app.modules.colis.models import Colis
 
 # Counter that lives in PostgreSQL: two parcels can never get the same number,
@@ -25,6 +27,16 @@ class ColisRepository:
     def get_for_update(self, colis_id: int) -> Colis | None:
         # locks the row until commit, so two changes cannot run at the same time
         return self.db.get(Colis, colis_id, with_for_update=True)
+
+    def search(
+        self, filters: ColisFilters, sort: ColisSort, params: PageParams
+    ) -> tuple[list[Colis], int]:
+        column = getattr(Colis, sort.value.lstrip("-"))
+        if sort.value.startswith("-"):
+            column = column.desc()
+        # the id breaks ties, so a row never appears on two pages
+        query = self._filtered(filters).order_by(column, Colis.id)
+        return paginate(self.db, query, params)
 
     def _filtered(self, filters: ColisFilters) -> Select:
         query = select(Colis)

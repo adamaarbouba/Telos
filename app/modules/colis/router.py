@@ -1,7 +1,10 @@
 from fastapi import APIRouter, Depends, UploadFile
 
+from app.core.pagination import Page, PageParams
 from app.modules.colis import mapper
 from app.modules.colis.dependencies import get_colis_service
+from app.modules.colis.enums import Priorite, StatutColis
+from app.modules.colis.filters import ColisFilters, ColisSort
 from app.modules.colis.schemas import (
     AssignLivreurRequest,
     ColisCreateRequest,
@@ -13,6 +16,36 @@ from app.modules.colis.schemas import (
 from app.modules.colis.service import ColisService
 
 router = APIRouter(tags=["colis"])
+
+
+def colis_filters(
+    statut: StatutColis | None = None,
+    id_zone: int | None = None,
+    ville: str | None = None,
+    priorite: Priorite | None = None,
+    id_livreur: int | None = None,
+) -> ColisFilters:
+    return ColisFilters(statut, id_zone, ville, priorite, id_livreur)
+
+
+def to_page(result: tuple, params: PageParams) -> Page[ColisResponse]:
+    items, total = result
+    return Page.create([mapper.to_response(x) for x in items], total, params)
+
+
+@router.get("/colis", response_model=Page[ColisResponse])
+def list_colis(
+    filters: ColisFilters = Depends(colis_filters),
+    sort: ColisSort = ColisSort.DATE_DESC,
+    params: PageParams = Depends(),
+    service: ColisService = Depends(get_colis_service),
+):
+    return to_page(service.search(filters, sort, params), params)
+
+
+@router.get("/colis/{colis_id}", response_model=ColisResponse)
+def get_colis(colis_id: int, service: ColisService = Depends(get_colis_service)):
+    return mapper.to_response(service.get(colis_id))
 
 
 @router.post("/clients/{client_id}/colis", status_code=201, response_model=ColisResponse)

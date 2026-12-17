@@ -1,6 +1,7 @@
 from datetime import datetime
 from typing import BinaryIO
 
+from app.core.pagination import PageParams
 from app.core.storage import FileStorage
 
 from app.modules.clients.service import ClientService
@@ -17,6 +18,7 @@ from app.modules.colis.exceptions import (
     ProofNotAllowedException,
     ProofRequiredException,
 )
+from app.modules.colis.filters import ColisFilters, ColisSort
 from app.modules.colis.models import Colis
 from app.modules.colis.proof import read_proof
 from app.modules.colis.repository import ColisRepository
@@ -70,6 +72,17 @@ class ColisServiceImpl(ColisService):
         self.historique_service.record(colis.id, StatutColis.CREE, "Colis created")
         self.repository.commit()  # colis and history line are saved together
         return colis
+
+    def get(self, colis_id: int) -> Colis:
+        colis = self.repository.get(colis_id)
+        if colis is None:
+            raise ColisNotFoundException(colis_id)
+        return colis
+
+    def search(
+        self, filters: ColisFilters, sort: ColisSort, params: PageParams
+    ) -> tuple[list[Colis], int]:
+        return self.repository.search(filters, sort, params)
 
     def update(self, colis_id: int, data: ColisUpdateRequest) -> Colis:
         colis = self._get_for_update(colis_id)
