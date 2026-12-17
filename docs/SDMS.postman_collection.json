@@ -1,0 +1,410 @@
+{
+  "info": {
+    "name": "SDMS",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "zones",
+      "item": [
+        {
+          "name": "Create Zone",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/zones",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"text\",\n  \"code_postal\": \"text\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Zones",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/zones"
+          }
+        },
+        {
+          "name": "Get Zone",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/zones/{{zone_id}}"
+          }
+        },
+        {
+          "name": "Update Zone",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/zones/{{zone_id}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"text\",\n  \"code_postal\": \"text\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Zone",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/zones/{{zone_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "livreurs",
+      "item": [
+        {
+          "name": "Create Livreur",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/livreurs",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"text\",\n  \"prenom\": \"text\",\n  \"telephone\": \"text\",\n  \"vehicule\": \"text\",\n  \"id_zone\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "List Livreurs",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/livreurs"
+          }
+        },
+        {
+          "name": "Get Livreur",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/livreurs/{{livreur_id}}"
+          }
+        },
+        {
+          "name": "Update Livreur",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/livreurs/{{livreur_id}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"text\",\n  \"prenom\": \"text\",\n  \"telephone\": \"text\",\n  \"vehicule\": \"text\",\n  \"id_zone\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Livreur",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/livreurs/{{livreur_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "clients",
+      "item": [
+        {
+          "name": "Create Client",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/clients",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"text\",\n  \"prenom\": \"text\",\n  \"email\": \"sara@example.com\",\n  \"telephone\": \"text\",\n  \"adresse\": \"text\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Clients",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/clients"
+          }
+        },
+        {
+          "name": "Get Client",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/clients/{{client_id}}"
+          }
+        },
+        {
+          "name": "Update Client",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/clients/{{client_id}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"text\",\n  \"prenom\": \"text\",\n  \"email\": \"sara@example.com\",\n  \"telephone\": \"text\",\n  \"adresse\": \"text\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Client",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/clients/{{client_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "destinataires",
+      "item": [
+        {
+          "name": "Create Destinataire",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/destinataires",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"text\",\n  \"prenom\": \"text\",\n  \"email\": \"sara@example.com\",\n  \"telephone\": \"text\",\n  \"adresse\": \"text\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Destinataires",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/destinataires"
+          }
+        },
+        {
+          "name": "Get Destinataire",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/destinataires/{{destinataire_id}}"
+          }
+        },
+        {
+          "name": "Update Destinataire",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/destinataires/{{destinataire_id}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"text\",\n  \"prenom\": \"text\",\n  \"email\": \"sara@example.com\",\n  \"telephone\": \"text\",\n  \"adresse\": \"text\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Destinataire",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/destinataires/{{destinataire_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "colis",
+      "item": [
+        {
+          "name": "List Colis",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/colis"
+          }
+        },
+        {
+          "name": "Get Colis",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/colis/{{colis_id}}"
+          }
+        },
+        {
+          "name": "Update Colis",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/colis/{{colis_id}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"text\",\n  \"poids\": 1,\n  \"ville_destination\": \"text\",\n  \"id_destinataire\": 1,\n  \"id_zone\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Colis",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/colis/{{colis_id}}"
+          }
+        },
+        {
+          "name": "Create Colis",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/clients/{{client_id}}/colis",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"text\",\n  \"poids\": 1,\n  \"ville_destination\": \"text\",\n  \"priorite\": \"BASSE\",\n  \"id_destinataire\": 1,\n  \"id_zone\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "List Client Colis",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/clients/{{client_id}}/colis"
+          }
+        },
+        {
+          "name": "Update Priorite",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/colis/{{colis_id}}/priorite",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"priorite\": \"BASSE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Assign Livreur",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/colis/{{colis_id}}/livreur",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_livreur\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Advance Status",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/livreurs/{{livreur_id}}/colis/{{colis_id}}/statut",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"statut\": \"CREE\",\n  \"commentaire\": \"text\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Upload Proof",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/livreurs/{{livreur_id}}/colis/{{colis_id}}/preuve",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Livreur Colis",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/livreurs/{{livreur_id}}/colis"
+          }
+        },
+        {
+          "name": "Track Colis",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/suivi/{{numero_suivi}}"
+          }
+        },
+        {
+          "name": "Get History",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/colis/{{colis_id}}/historique"
+          }
+        }
+      ]
+    }
+  ]
+}
