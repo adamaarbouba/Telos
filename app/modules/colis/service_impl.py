@@ -91,6 +91,13 @@ class ColisServiceImpl(ColisService):
         filters.id_livreur = livreur_id
         return self.repository.search(filters, ColisSort.PRIORITE_DESC, params)
 
+    def search_for_client(
+        self, client_id: int, filters: ColisFilters, params: PageParams
+    ) -> tuple[list[Colis], int]:
+        self.client_service.get(client_id)  # 404 if unknown
+        filters.id_client = client_id
+        return self.repository.search(filters, ColisSort.DATE_DESC, params)
+
     def update(self, colis_id: int, data: ColisUpdateRequest) -> Colis:
         colis = self._get_for_update(colis_id)
         if colis.statut != StatutColis.CREE:

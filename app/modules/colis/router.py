@@ -4,7 +4,7 @@ from app.core.pagination import Page, PageParams
 from app.modules.colis import mapper
 from app.modules.colis.dependencies import get_colis_service
 from app.modules.colis.enums import Priorite, StatutColis
-from app.modules.colis.filters import ColisFilters, ColisSort
+from app.modules.colis.filters import ColisEtat, ColisFilters, ColisSort
 from app.modules.colis.schemas import (
     AssignLivreurRequest,
     ColisCreateRequest,
@@ -124,3 +124,15 @@ def list_livreur_colis(
 ):
     filters = ColisFilters(priorite=priorite, id_zone=id_zone, ville=ville)
     return to_page(service.search_for_livreur(livreur_id, filters, params), params)
+
+
+@router.get("/clients/{client_id}/colis", response_model=Page[ColisResponse])
+def list_client_colis(
+    client_id: int,
+    etat: ColisEtat | None = None,
+    statut: StatutColis | None = None,
+    params: PageParams = Depends(),
+    service: ColisService = Depends(get_colis_service),
+):
+    filters = ColisFilters(etat=etat, statut=statut)
+    return to_page(service.search_for_client(client_id, filters, params), params)

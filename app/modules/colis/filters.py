@@ -4,6 +4,11 @@ from enum import StrEnum
 from app.modules.colis.enums import Priorite, StatutColis
 
 
+class ColisEtat(StrEnum):
+    EN_COURS = "EN_COURS"  # every status before LIVRE
+    LIVRE = "LIVRE"
+
+
 @dataclass
 class ColisFilters:
     """Every filter is optional; the ones that are set are combined with AND."""
@@ -13,6 +18,8 @@ class ColisFilters:
     ville: str | None = None
     priorite: Priorite | None = None
     id_livreur: int | None = None
+    id_client: int | None = None
+    etat: ColisEtat | None = None
 
 
 class ColisSort(StrEnum):

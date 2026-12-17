@@ -52,3 +52,9 @@ class ColisService(ABC):
         self, livreur_id: int, filters: ColisFilters, params: PageParams
     ) -> tuple[list[Colis], int]:
         """The colis assigned to one livreur, highest priority first."""
+
+    @abstractmethod
+    def search_for_client(
+        self, client_id: int, filters: ColisFilters, params: PageParams
+    ) -> tuple[list[Colis], int]:
+        """The colis sent by one client, newest first."""

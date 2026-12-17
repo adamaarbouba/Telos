@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from app.core.pagination import PageParams, paginate
 
 from app.modules.colis.enums import StatutColis
-from app.modules.colis.filters import ColisFilters, ColisSort
+from app.modules.colis.filters import ColisEtat, ColisFilters, ColisSort
 from app.modules.colis.models import Colis
 
 # Counter that lives in PostgreSQL: two parcels can never get the same number,
@@ -51,6 +51,12 @@ class ColisRepository:
             query = query.where(Colis.priorite == filters.priorite)
         if filters.id_livreur is not None:
             query = query.where(Colis.id_livreur == filters.id_livreur)
+        if filters.id_client is not None:
+            query = query.where(Colis.id_client_expediteur == filters.id_client)
+        if filters.etat == ColisEtat.LIVRE:
+            query = query.where(Colis.statut == StatutColis.LIVRE)
+        if filters.etat == ColisEtat.EN_COURS:
+            query = query.where(Colis.statut != StatutColis.LIVRE)
         return query
 
     def _exists(self, condition) -> bool:
