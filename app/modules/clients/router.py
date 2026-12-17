@@ -18,10 +18,11 @@ def create_client(
 
 @router.get("", response_model=Page[ClientResponse])
 def list_clients(
+    q: str | None = None,
     params: PageParams = Depends(),
     service: ClientService = Depends(get_client_service),
 ):
-    clients, total = service.list(params)
+    clients, total = service.list(params, q)
     return Page.create([mapper.to_response(x) for x in clients], total, params)
 
 

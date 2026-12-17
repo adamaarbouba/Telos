@@ -1,4 +1,4 @@
-from sqlalchemy import exists, select
+from sqlalchemy import exists, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.pagination import PageParams, paginate
@@ -14,8 +14,14 @@ class LivreurRepository:
     def get(self, livreur_id: int) -> Livreur | None:
         return self.db.get(Livreur, livreur_id)
 
-    def list(self, params: PageParams) -> tuple[list[Livreur], int]:
-        return paginate(self.db, select(Livreur).order_by(Livreur.id), params)
+    def list(
+        self, params: PageParams, q: str | None = None
+    ) -> tuple[list[Livreur], int]:
+        query = select(Livreur).order_by(Livreur.id)
+        if q:
+            columns = (Livreur.nom, Livreur.prenom, Livreur.telephone)
+            query = query.where(or_(*(c.icontains(q, autoescape=True) for c in columns)))
+        return paginate(self.db, query, params)
 
     def exists_for_zone(self, zone_id: int) -> bool:
         return self.db.scalar(select(exists().where(Livreur.id_zone == zone_id)))

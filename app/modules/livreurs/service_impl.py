@@ -39,8 +39,10 @@ class LivreurServiceImpl(LivreurService):
             raise LivreurNotFoundException(livreur_id)
         return livreur
 
-    def list(self, params: PageParams) -> tuple[list[Livreur], int]:
-        return self.repository.list(params)
+    def list(
+        self, params: PageParams, q: str | None = None
+    ) -> tuple[list[Livreur], int]:
+        return self.repository.list(params, q)
 
     def update(self, livreur_id: int, data: LivreurRequest) -> Livreur:
         livreur = self.get(livreur_id)

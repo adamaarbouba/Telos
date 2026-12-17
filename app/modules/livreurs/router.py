@@ -18,10 +18,11 @@ def create_livreur(
 
 @router.get("", response_model=Page[LivreurResponse])
 def list_livreurs(
+    q: str | None = None,
     params: PageParams = Depends(),
     service: LivreurService = Depends(get_livreur_service),
 ):
-    livreurs, total = service.list(params)
+    livreurs, total = service.list(params, q)
     return Page.create([mapper.to_response(x) for x in livreurs], total, params)
 
 

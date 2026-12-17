@@ -32,8 +32,10 @@ class ClientServiceImpl(ClientService):
             raise ClientNotFoundException(client_id)
         return client
 
-    def list(self, params: PageParams) -> tuple[list[ClientExpediteur], int]:
-        return self.repository.list(params)
+    def list(
+        self, params: PageParams, q: str | None = None
+    ) -> tuple[list[ClientExpediteur], int]:
+        return self.repository.list(params, q)
 
     def update(self, client_id: int, data: ClientRequest) -> ClientExpediteur:
         client = self.get(client_id)

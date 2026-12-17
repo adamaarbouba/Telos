@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.core.pagination import PageParams, paginate
@@ -19,8 +19,13 @@ class ClientRepository:
             select(ClientExpediteur).where(ClientExpediteur.email == email)
         )
 
-    def list(self, params: PageParams) -> tuple[list[ClientExpediteur], int]:
+    def list(
+        self, params: PageParams, q: str | None = None
+    ) -> tuple[list[ClientExpediteur], int]:
         query = select(ClientExpediteur).order_by(ClientExpediteur.id)
+        if q:
+            columns = (ClientExpediteur.nom, ClientExpediteur.prenom, ClientExpediteur.email, ClientExpediteur.telephone)
+            query = query.where(or_(*(c.icontains(q, autoescape=True) for c in columns)))
         return paginate(self.db, query, params)
 
     def add(self, client: ClientExpediteur) -> None:
