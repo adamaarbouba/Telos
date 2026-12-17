@@ -16,3 +16,6 @@ class HistoriqueServiceImpl(HistoriqueService):
         )
         self.repository.add(entry)  # flush only: the use case commits
         return entry
+
+    def list_for_colis(self, id_colis: int) -> list[HistoriqueLivraison]:
+        return self.repository.list_for_colis(id_colis)

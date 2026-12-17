@@ -12,3 +12,7 @@ class HistoriqueService(ABC):
         self, id_colis: int, statut: StatutColis, commentaire: str | None = None
     ) -> HistoriqueLivraison:
         """Add one history line. It does NOT commit: the caller owns the transaction."""
+
+    @abstractmethod
+    def list_for_colis(self, id_colis: int) -> list[HistoriqueLivraison]:
+        """All the lines of one colis, oldest first."""

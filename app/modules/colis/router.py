@@ -14,6 +14,8 @@ from app.modules.colis.schemas import (
     StatutUpdateRequest,
 )
 from app.modules.colis.service import ColisService
+from app.modules.historique import mapper as historique_mapper
+from app.modules.historique.schemas import SuiviResponse
 
 router = APIRouter(tags=["colis"])
 
@@ -136,3 +138,15 @@ def list_client_colis(
 ):
     filters = ColisFilters(etat=etat, statut=statut)
     return to_page(service.search_for_client(client_id, filters, params), params)
+
+
+@router.get("/suivi/{numero_suivi}", response_model=SuiviResponse, tags=["suivi"])
+def track_colis(
+    numero_suivi: str, service: ColisService = Depends(get_colis_service)
+):
+    colis, history = service.track(numero_suivi)
+    return SuiviResponse(
+        numero_suivi=colis.numero_suivi,
+        statut=colis.statut,
+        historique=[historique_mapper.to_suivi_entry(x) for x in history],
+    )

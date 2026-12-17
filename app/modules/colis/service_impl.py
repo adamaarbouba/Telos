@@ -17,6 +17,7 @@ from app.modules.colis.exceptions import (
     LivreurZoneMismatchException,
     ProofNotAllowedException,
     ProofRequiredException,
+    TrackingNumberNotFoundException,
 )
 from app.modules.colis.filters import ColisFilters, ColisSort
 from app.modules.colis.models import Colis
@@ -32,6 +33,7 @@ from app.modules.colis.schemas import (
 from app.modules.colis.service import ColisService
 from app.modules.colis.transitions import is_allowed
 from app.modules.destinataires.service import DestinataireService
+from app.modules.historique.models import HistoriqueLivraison
 from app.modules.historique.service import HistoriqueService
 from app.modules.livreurs.service import LivreurService
 from app.modules.zones.service import ZoneService
@@ -97,6 +99,12 @@ class ColisServiceImpl(ColisService):
         self.client_service.get(client_id)  # 404 if unknown
         filters.id_client = client_id
         return self.repository.search(filters, ColisSort.DATE_DESC, params)
+
+    def track(self, numero_suivi: str) -> tuple[Colis, list[HistoriqueLivraison]]:
+        colis = self.repository.get_by_numero(numero_suivi)
+        if colis is None:
+            raise TrackingNumberNotFoundException(numero_suivi)
+        return colis, self.historique_service.list_for_colis(colis.id)
 
     def update(self, colis_id: int, data: ColisUpdateRequest) -> Colis:
         colis = self._get_for_update(colis_id)

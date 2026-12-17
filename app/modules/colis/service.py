@@ -4,6 +4,7 @@ from typing import BinaryIO
 from app.core.pagination import PageParams
 from app.modules.colis.filters import ColisFilters, ColisSort
 from app.modules.colis.models import Colis
+from app.modules.historique.models import HistoriqueLivraison
 from app.modules.colis.schemas import (
     AssignLivreurRequest,
     ColisCreateRequest,
@@ -58,3 +59,6 @@ class ColisService(ABC):
         self, client_id: int, filters: ColisFilters, params: PageParams
     ) -> tuple[list[Colis], int]:
         """The colis sent by one client, newest first."""
+
+    @abstractmethod
+    def track(self, numero_suivi: str) -> tuple[Colis, list[HistoriqueLivraison]]: ...

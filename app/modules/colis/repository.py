@@ -24,6 +24,9 @@ class ColisRepository:
     def get(self, colis_id: int) -> Colis | None:
         return self.db.get(Colis, colis_id)
 
+    def get_by_numero(self, numero_suivi: str) -> Colis | None:
+        return self.db.scalar(select(Colis).where(Colis.numero_suivi == numero_suivi))
+
     def get_for_update(self, colis_id: int) -> Colis | None:
         # locks the row until commit, so two changes cannot run at the same time
         return self.db.get(Colis, colis_id, with_for_update=True)
