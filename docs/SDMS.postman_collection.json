@@ -11,6 +11,271 @@
   ],
   "item": [
     {
+      "name": "Full delivery scenario",
+      "item": [
+        {
+          "name": "1. Create zone",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/zones",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Centre\",\n  \"code_postal\": \"{{run}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set(\"zone_id\", pm.response.json().id);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set(\"run\", Date.now().toString().slice(-8));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Create livreur",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/livreurs",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Alami\",\n  \"prenom\": \"Sara\",\n  \"telephone\": \"0600000000\",\n  \"vehicule\": \"Moto\",\n  \"id_zone\": \"{{zone_id}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set(\"livreur_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Create client",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/clients",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Alami\",\n  \"prenom\": \"Sara\",\n  \"telephone\": \"0600000000\",\n  \"email\": \"sara{{run}}@example.com\",\n  \"adresse\": \"1 rue A\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set(\"client_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Create destinataire",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/destinataires",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Alami\",\n  \"prenom\": \"Sara\",\n  \"telephone\": \"0600000000\",\n  \"email\": \"sara{{run}}@example.com\",\n  \"adresse\": \"1 rue A\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set(\"destinataire_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Create colis",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/clients/{{client_id}}/colis",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Books\",\n  \"poids\": \"2.50\",\n  \"ville_destination\": \"Safi\",\n  \"priorite\": \"HAUTE\",\n  \"id_destinataire\": \"{{destinataire_id}}\",\n  \"id_zone\": \"{{zone_id}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set(\"colis_id\", pm.response.json().id);",
+                  "pm.collectionVariables.set(\"numero_suivi\", pm.response.json().numero_suivi);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Assign livreur",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/colis/{{colis_id}}/livreur",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_livreur\": \"{{livreur_id}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "7. COLLECTE",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/livreurs/{{livreur_id}}/colis/{{colis_id}}/statut",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"statut\": \"COLLECTE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "8. EN_STOCK",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/livreurs/{{livreur_id}}/colis/{{colis_id}}/statut",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"statut\": \"EN_STOCK\"\n}"
+            }
+          }
+        },
+        {
+          "name": "9. EN_TRANSIT",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/livreurs/{{livreur_id}}/colis/{{colis_id}}/statut",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"statut\": \"EN_TRANSIT\"\n}"
+            }
+          }
+        },
+        {
+          "name": "10. Upload proof (choose a file first)",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/livreurs/{{livreur_id}}/colis/{{colis_id}}/preuve",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "11. LIVRE",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/livreurs/{{livreur_id}}/colis/{{colis_id}}/statut",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"statut\": \"LIVRE\",\n  \"commentaire\": \"Delivered\"\n}"
+            }
+          }
+        },
+        {
+          "name": "12. Public tracking",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/suivi/{{numero_suivi}}"
+          }
+        },
+        {
+          "name": "13. Full history",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/colis/{{colis_id}}/historique"
+          }
+        }
+      ]
+    },
+    {
       "name": "zones",
       "item": [
         {
