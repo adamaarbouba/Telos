@@ -656,17 +656,22 @@
           }
         },
         {
-          "name": "Track Colis",
-          "request": {
-            "method": "GET",
-            "url": "{{base_url}}/suivi/{{numero_suivi}}"
-          }
-        },
-        {
           "name": "Get History",
           "request": {
             "method": "GET",
             "url": "{{base_url}}/colis/{{colis_id}}/historique"
+          }
+        }
+      ]
+    },
+    {
+      "name": "suivi",
+      "item": [
+        {
+          "name": "Track Colis",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/suivi/{{numero_suivi}}"
           }
         }
       ]

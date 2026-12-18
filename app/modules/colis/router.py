@@ -18,6 +18,7 @@ from app.modules.historique import mapper as historique_mapper
 from app.modules.historique.schemas import HistoriqueResponse, SuiviResponse
 
 router = APIRouter(tags=["colis"])
+suivi_router = APIRouter(tags=["suivi"])  # public: for the destinataire
 
 
 def colis_filters(
@@ -141,7 +142,7 @@ def list_client_colis(
     return to_page(service.search_for_client(client_id, filters, params), params)
 
 
-@router.get("/suivi/{numero_suivi}", response_model=SuiviResponse, tags=["suivi"])
+@suivi_router.get("/suivi/{numero_suivi}", response_model=SuiviResponse)
 def track_colis(
     numero_suivi: str, service: ColisService = Depends(get_colis_service)
 ):
