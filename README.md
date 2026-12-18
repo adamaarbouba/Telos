@@ -125,3 +125,7 @@ leading `-` for descending. Lists take `page` and `size` (100 at most).
 
 Import [docs/SDMS.postman_collection.json](docs/SDMS.postman_collection.json) and run the
 folder "Full delivery scenario". Choose a file in step 10 first.
+
+## Swagger
+
+![Swagger UI](docs/screenshots/swagger.png)
