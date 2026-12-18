@@ -1,50 +1,127 @@
 # SDMS - Smart Delivery Management System
 
-REST API for SmartLogi: parcel registration, assignment to a livreur by zone,
-a strict delivery lifecycle with full history, and search and filtering.
+REST API for SmartLogi. It registers parcels (colis), assigns them to a livreur of the
+right zone, enforces a strict delivery lifecycle, keeps a complete history, and offers
+filtering, sorting, keyword search and pagination.
 
-**Status:** initial setup. No business endpoints yet.
+There is no authentication: the actor is identified by an id in the URL.
 
-## Stack
+## Technologies
 
-Python, FastAPI, PostgreSQL 16, Docker.
+Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, PostgreSQL 16, pytest,
+Docker Compose.
+
+## Configuration
+
+```bash
+cp .env.example .env
+```
+
+| Variable | Meaning |
+|---|---|
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | used to create the database |
+| `DATABASE_URL` | used by the API; it must contain the same user, password and database. Write special characters of the password URL-encoded (`@` becomes `%40`) |
+| `UPLOAD_DIR` | optional, folder for proof files (default `uploads`) |
 
 ## Run with Docker
 
 ```bash
-cp .env.example .env
 docker compose up --build
 ```
 
+The API waits for the database, applies the migrations, then starts.
 Swagger: http://localhost:8000/docs
+
+Ports 8000 and 5432 must be free.
 
 ## Run locally (database in Docker)
 
+With uv:
+
 ```bash
-cp .env.example .env
 docker compose up -d db
 uv sync
+uv run alembic upgrade head
 uv run uvicorn app.main:app --reload
 ```
 
-## Migrations
-
-With the database running:
+Or with pip:
 
 ```bash
-uv run alembic upgrade head
+docker compose up -d db
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+alembic upgrade head
+uvicorn app.main:app --reload
 ```
 
-## Transaction rule
+## Alembic commands
 
-Only the top-level service method commits, once, at the end. Repositories and the
-history service only add and flush. So a parcel change and its history line are saved
-together, or not at all (rollback on failure).
+Prefix with `uv run` when using uv.
+
+| Command | Effect |
+|---|---|
+| `alembic upgrade head` | build or update the schema |
+| `alembic downgrade -1` | undo the last migration |
+| `alembic downgrade base` | remove the whole schema (deletes the data) |
+| `alembic revision --autogenerate -m "message"` | create a migration from the models |
 
 ## Tests
 
-With the database running (the tests create and use `sdms_test`):
+With the database running (the tests create and use `sdms_test`, never your data):
 
 ```bash
 uv run pytest
 ```
+
+## Architecture
+
+Router → Service → Repository → PostgreSQL. Each module in `app/modules/` has its
+models, schemas, mapper, repository, abstract service, implementation and router.
+Business rules live only in the services. The class diagram is in
+[docs/class_diagram.png](docs/class_diagram.png).
+
+### Transaction rule
+
+Only the top-level service method commits, once, at the end. Repositories and the
+history service only add and flush. So a parcel change and its history line are saved
+together, or not at all.
+
+## Business rules
+
+Lifecycle: `CREE → COLLECTE → EN_STOCK → EN_TRANSIT → LIVRE`, one step at a time, by the
+assigned livreur only.
+
+- A colis can be edited or deleted only at `CREE`; its priority until `LIVRE`.
+- A livreur can be assigned at `CREE`, `COLLECTE` or `EN_STOCK`, from the colis zone only.
+- Changing the zone of an assigned colis cancels the assignment.
+- A proof (JPEG, PNG or PDF, 5 Mo at most) is uploaded at `EN_TRANSIT` and is required
+  to reach `LIVRE`.
+- A zone, livreur, client or destinataire that is still used cannot be deleted.
+
+Errors share one format (`status`, `error`, `message`, `path`): 404 unknown record,
+403 wrong livreur, 409 not allowed in the current state, 422 invalid request.
+
+## Main endpoints
+
+| Who | Endpoint | Purpose |
+|---|---|---|
+| Gestionnaire | `GET /colis` | filters `statut`, `id_zone`, `ville`, `priorite`, `id_livreur`; keyword `q`; `sort` |
+| Gestionnaire | `PUT /colis/{id}/livreur` | assign a livreur |
+| Gestionnaire | `GET /colis/{id}/historique` | full history |
+| Gestionnaire | `GET /clients?q=`, `GET /livreurs?q=` | keyword search |
+| Client | `POST /clients/{id}/colis` | send a colis |
+| Client | `GET /clients/{id}/colis?etat=EN_COURS` | in progress (`LIVRE` for delivered) |
+| Livreur | `GET /livreurs/{id}/colis` | assigned colis, highest priority first |
+| Livreur | `PATCH /livreurs/{id}/colis/{colis_id}/statut` | advance the status |
+| Livreur | `PUT /livreurs/{id}/colis/{colis_id}/preuve` | upload the proof |
+| Destinataire | `GET /suivi/{numero_suivi}` | public tracking (comments are not shown) |
+
+`sort` accepts `date_creation`, `priorite`, `statut` or `ville_destination`, with a
+leading `-` for descending. Lists take `page` and `size` (100 at most).
+
+## Postman
+
+Import [docs/SDMS.postman_collection.json](docs/SDMS.postman_collection.json) and run the
+folder "Full delivery scenario". Choose a file in step 10 first.
