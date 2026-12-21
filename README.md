@@ -58,6 +58,18 @@ alembic upgrade head
 uvicorn app.main:app --reload
 ```
 
+## Create the first gestionnaire
+
+Accounts are created by a gestionnaire, so the very first one is made from the command line (after `alembic upgrade head`):
+
+```bash
+python -m app.scripts.creer_gestionnaire --email admin@smartlogi.ma
+```
+
+The password is asked twice on the keyboard (8 characters minimum, 72 bytes maximum) and is never written in the command. With Docker: `docker compose exec api python -m app.scripts.creer_gestionnaire --email admin@smartlogi.ma`.
+
+Then log in with `POST /auth/login` (in Swagger, the Authorize button): the email goes in the `username` field. The answer is a JWT valid for 60 minutes.
+
 ## Alembic commands
 
 Prefix with `uv run` when using uv.
