@@ -1,4 +1,8 @@
+import os
+
 import pytest
+
+os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-at-least-32-characters-long")  # before the app is imported
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
