@@ -13,7 +13,9 @@ logger = logging.getLogger(__name__)
 
 def error_response(request: Request, status: int, message: str) -> JSONResponse:
     """The one error format used by the whole API."""
+    headers = {"WWW-Authenticate": "Bearer"} if status == 401 else None
     return JSONResponse(
+        headers=headers,
         status_code=status,
         content={
             "status": status,

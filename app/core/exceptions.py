@@ -20,3 +20,9 @@ class ForbiddenException(SDMSException):
 
 class UnprocessableException(SDMSException):
     status_code = 422
+
+
+class UnauthorizedException(SDMSException):
+    """401: we do not know who you are (wrong login, missing or bad token)."""
+
+    status_code = 401
