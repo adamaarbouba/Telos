@@ -1,0 +1,11 @@
+from app.core.exceptions import ConflictException, NotFoundException
+
+
+class UtilisateurNotFoundException(NotFoundException):
+    def __init__(self, utilisateur_id: int):
+        super().__init__(f"Utilisateur {utilisateur_id} not found")
+
+
+class UtilisateurEmailAlreadyUsedException(ConflictException):
+    def __init__(self, email: str):
+        super().__init__(f"Email {email} is already used by an account")
