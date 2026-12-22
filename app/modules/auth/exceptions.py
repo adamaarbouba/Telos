@@ -1,4 +1,4 @@
-from app.core.exceptions import UnauthorizedException
+from app.core.exceptions import ForbiddenException, UnauthorizedException
 
 
 class InvalidCredentialsException(UnauthorizedException):
@@ -21,3 +21,8 @@ class InvalidTokenException(UnauthorizedException):
 class AccountNoLongerExistsException(UnauthorizedException):
     def __init__(self):
         super().__init__("Le compte n'existe plus")
+
+
+class WrongRoleException(ForbiddenException):
+    def __init__(self, message: str = "Accès réservé au gestionnaire"):
+        super().__init__(message)

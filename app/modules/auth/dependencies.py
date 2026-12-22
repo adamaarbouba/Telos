@@ -9,9 +9,11 @@ from app.modules.auth.exceptions import (
     AccountNoLongerExistsException,
     InvalidTokenException,
     NotAuthenticatedException,
+    WrongRoleException,
 )
 from app.modules.auth.service import AuthService
 from app.modules.auth.service_impl import AuthServiceImpl
+from app.modules.utilisateurs.enums import RoleUtilisateur
 from app.modules.utilisateurs.models import Utilisateur
 from app.modules.utilisateurs.repository import UtilisateurRepository
 
@@ -43,4 +45,13 @@ def get_utilisateur_connecte(
     utilisateur = repository.get_by_id(utilisateur_id)
     if utilisateur is None:
         raise AccountNoLongerExistsException()
+    return utilisateur
+
+
+def get_gestionnaire(
+    utilisateur: Utilisateur = Depends(get_utilisateur_connecte),
+) -> Utilisateur:
+    """Only a gestionnaire may pass: 401 without a valid token, 403 for another role."""
+    if utilisateur.role != RoleUtilisateur.GESTIONNAIRE:
+        raise WrongRoleException()
     return utilisateur
