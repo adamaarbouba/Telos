@@ -13,6 +13,9 @@ class UtilisateurService(ABC):
     def create(self, data: UtilisateurRequest) -> Utilisateur: ...
 
     @abstractmethod
+    def delete(self, utilisateur_id: int, connected: Utilisateur) -> None: ...
+
+    @abstractmethod
     def get(self, utilisateur_id: int) -> Utilisateur: ...
 
     @abstractmethod

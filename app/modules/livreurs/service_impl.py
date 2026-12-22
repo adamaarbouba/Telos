@@ -64,3 +64,6 @@ class LivreurServiceImpl(LivreurService):
             raise LivreurInUseException(livreur_id)
         self.repository.delete(livreur)
         self.repository.commit()
+
+    def has_undelivered_colis(self, livreur_id: int) -> bool:
+        return self.colis_checker.has_undelivered_for_livreur(livreur_id)

@@ -1,9 +1,11 @@
 from fastapi import APIRouter, Depends
 
 from app.core.pagination import Page, PageParams
+from app.modules.auth.dependencies import get_gestionnaire
 from app.modules.utilisateurs import mapper
 from app.modules.utilisateurs.dependencies import get_utilisateur_service
 from app.modules.utilisateurs.enums import RoleUtilisateur
+from app.modules.utilisateurs.models import Utilisateur
 from app.modules.utilisateurs.schemas import UtilisateurRequest, UtilisateurResponse
 from app.modules.utilisateurs.service import UtilisateurService
 
@@ -35,3 +37,12 @@ def get_utilisateur(
     service: UtilisateurService = Depends(get_utilisateur_service),
 ):
     return mapper.to_response(service.get(utilisateur_id))
+
+
+@router.delete("/{utilisateur_id}", status_code=204)
+def delete_utilisateur(
+    utilisateur_id: int,
+    connected: Utilisateur = Depends(get_gestionnaire),
+    service: UtilisateurService = Depends(get_utilisateur_service),
+):
+    service.delete(utilisateur_id, connected)

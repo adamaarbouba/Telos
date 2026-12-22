@@ -43,5 +43,9 @@ class UtilisateurRepository:
         self.db.add(utilisateur)
         self.db.flush()
 
+    def delete(self, utilisateur: Utilisateur) -> None:
+        self.db.delete(utilisateur)
+        self.db.flush()
+
     def commit(self) -> None:
         self.db.commit()

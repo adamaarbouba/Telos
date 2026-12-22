@@ -24,3 +24,6 @@ class LivreurService(ABC):
 
     @abstractmethod
     def delete(self, livreur_id: int) -> None: ...
+
+    @abstractmethod
+    def has_undelivered_colis(self, livreur_id: int) -> bool: ...
