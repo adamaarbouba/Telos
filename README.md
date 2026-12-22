@@ -114,8 +114,20 @@ assigned livreur only.
   to reach `LIVRE`.
 - A zone, livreur, client or destinataire that is still used cannot be deleted.
 
-Errors share one format (`status`, `error`, `message`, `path`): 404 unknown record,
-403 wrong livreur, 409 not allowed in the current state, 422 invalid request.
+Errors share one format (`status`, `error`, `message`, `path`): 401 not logged in,
+403 wrong role or someone else's record, 404 unknown record, 409 not allowed in the current state, 422 invalid request.
+
+## Access rights
+
+Every route needs a token (`Authorization: Bearer ...`) except `POST /auth/login` and `GET /suivi/{numero_suivi}`.
+
+| Role | Allowed |
+|---|---|
+| GESTIONNAIRE | zones, clients, destinataires, livreurs, `/colis` management, `/utilisateurs` |
+| LIVREUR | `/livreurs/{id}/colis...` for **its own** livreur record only |
+| CLIENT | `/clients/{id}/colis` for **its own** client record only, `GET /zones`, `POST /destinataires` |
+
+Without a valid token the answer is 401; with the wrong role, or with the id of another record in the URL, it is 403. The account is read from the database on every request, so deleting an account stops its token at once. A livreur or client record that has an account cannot be deleted until the account is deleted.
 
 ## Main endpoints
 
@@ -130,7 +142,9 @@ Errors share one format (`status`, `error`, `message`, `path`): 404 unknown reco
 | Livreur | `GET /livreurs/{id}/colis` | assigned colis, highest priority first |
 | Livreur | `PATCH /livreurs/{id}/colis/{colis_id}/statut` | advance the status |
 | Livreur | `PUT /livreurs/{id}/colis/{colis_id}/preuve` | upload the proof |
-| Destinataire | `GET /suivi/{numero_suivi}` | public tracking (comments are not shown) |
+| Destinataire | `GET /suivi/{numero_suivi}` | public tracking: `etapes` with only the status and date of each step (no comments) |
+| Tout compte | `GET /auth/me` | my account, with the id of my livreur or client record |
+| Gestionnaire | `POST/GET/DELETE /utilisateurs` | create, list (`?role=`), get and delete accounts |
 
 `sort` accepts `date_creation`, `priorite`, `statut` or `ville_destination`, with a
 leading `-` for descending. Lists take `page` and `size` (100 at most).
