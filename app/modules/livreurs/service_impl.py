@@ -2,6 +2,7 @@ from app.core.pagination import PageParams
 from app.core.ports import ColisUsageChecker
 from app.modules.livreurs import mapper
 from app.modules.livreurs.exceptions import (
+    LivreurHasAccountException,
     LivreurInUseException,
     LivreurNotFoundException,
     LivreurZoneChangeForbiddenException,
@@ -60,6 +61,8 @@ class LivreurServiceImpl(LivreurService):
 
     def delete(self, livreur_id: int) -> None:
         livreur = self.get(livreur_id)
+        if livreur.compte is not None:
+            raise LivreurHasAccountException(livreur_id)
         if self.colis_checker.exists_for_livreur(livreur_id):
             raise LivreurInUseException(livreur_id)
         self.repository.delete(livreur)

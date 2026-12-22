@@ -16,3 +16,10 @@ class LivreurZoneChangeForbiddenException(ConflictException):
         super().__init__(
             f"Livreur {livreur_id} cannot change zone: still has undelivered colis"
         )
+
+
+class LivreurHasAccountException(ConflictException):
+    def __init__(self, livreur_id: int):
+        super().__init__(
+            f"Livreur {livreur_id} cannot be deleted: delete its account first"
+        )

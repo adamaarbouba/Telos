@@ -1,10 +1,15 @@
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, Enum, ForeignKey, String, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
 from app.modules.utilisateurs.enums import RoleUtilisateur
+
+if TYPE_CHECKING:
+    from app.modules.clients.models import ClientExpediteur
+    from app.modules.livreurs.models import Livreur
 
 
 class Utilisateur(Base):
@@ -29,3 +34,6 @@ class Utilisateur(Base):
     id_client_expediteur: Mapped[int | None] = mapped_column(
         ForeignKey("client_expediteur.id", ondelete="RESTRICT"), unique=True
     )
+
+    livreur: Mapped["Livreur | None"] = relationship(back_populates="compte")
+    client: Mapped["ClientExpediteur | None"] = relationship(back_populates="compte")

@@ -14,3 +14,10 @@ class EmailAlreadyUsedException(ConflictException):
 class ClientInUseException(ConflictException):
     def __init__(self, client_id: int):
         super().__init__(f"Client {client_id} cannot be deleted: linked to a colis")
+
+
+class ClientHasAccountException(ConflictException):
+    def __init__(self, client_id: int):
+        super().__init__(
+            f"Client {client_id} cannot be deleted: delete its account first"
+        )

@@ -2,6 +2,7 @@ from app.core.pagination import PageParams
 from app.core.ports import ColisUsageChecker
 from app.modules.clients import mapper
 from app.modules.clients.exceptions import (
+    ClientHasAccountException,
     ClientInUseException,
     ClientNotFoundException,
     EmailAlreadyUsedException,
@@ -51,6 +52,8 @@ class ClientServiceImpl(ClientService):
 
     def delete(self, client_id: int) -> None:
         client = self.get(client_id)
+        if client.compte is not None:
+            raise ClientHasAccountException(client_id)
         if self.colis_checker.exists_for_client(client_id):
             raise ClientInUseException(client_id)
         self.repository.delete(client)
