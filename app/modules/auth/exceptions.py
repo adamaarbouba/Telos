@@ -6,3 +6,18 @@ class InvalidCredentialsException(UnauthorizedException):
         # same message for an unknown email and a wrong password,
         # so nobody can find out which emails have an account
         super().__init__("Email ou mot de passe incorrect")
+
+
+class NotAuthenticatedException(UnauthorizedException):
+    def __init__(self):
+        super().__init__("Authentification requise")
+
+
+class InvalidTokenException(UnauthorizedException):
+    def __init__(self):
+        super().__init__("Jeton invalide ou expiré")
+
+
+class AccountNoLongerExistsException(UnauthorizedException):
+    def __init__(self):
+        super().__init__("Le compte n'existe plus")
