@@ -1,5 +1,5 @@
 from app.core.security import create_access_token, verify_password
-from app.modules.auth.exceptions import InvalidCredentialsException
+from app.core.exceptions import UnauthorizedException
 from app.modules.auth.service import AuthService
 from app.modules.utilisateurs.repository import UtilisateurRepository
 from app.modules.utilisateurs.schemas import TokenResponse
@@ -16,6 +16,7 @@ class AuthServiceImpl(AuthService):
         if utilisateur is None or not verify_password(
             password, utilisateur.mot_de_passe_hash
         ):
-            raise InvalidCredentialsException()
+            # same message for both cases: nobody learns which emails exist
+            raise UnauthorizedException("Email ou mot de passe incorrect")
         token = create_access_token(utilisateur.id, utilisateur.role)
         return TokenResponse(access_token=token)

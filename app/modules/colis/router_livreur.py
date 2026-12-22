@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, UploadFile
 
 from app.core.pagination import Page, PageParams
+from app.modules.auth.dependencies import get_livreur_proprietaire
 from app.modules.colis import mapper
 from app.modules.colis.dependencies import get_colis_service
 from app.modules.colis.enums import Priorite
@@ -8,7 +9,9 @@ from app.modules.colis.filters import ColisFilters
 from app.modules.colis.schemas import ColisResponse, StatutUpdateRequest
 from app.modules.colis.service import ColisService
 
-router = APIRouter(tags=["colis (livreur)"])
+router = APIRouter(
+    tags=["colis (livreur)"], dependencies=[Depends(get_livreur_proprietaire)]
+)
 
 
 @router.patch(

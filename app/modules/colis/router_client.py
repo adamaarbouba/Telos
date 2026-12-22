@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends
 
 from app.core.pagination import Page, PageParams
+from app.modules.auth.dependencies import get_client_proprietaire
 from app.modules.colis import mapper
 from app.modules.colis.dependencies import get_colis_service
 from app.modules.colis.enums import StatutColis
@@ -8,7 +9,9 @@ from app.modules.colis.filters import ColisEtat, ColisFilters
 from app.modules.colis.schemas import ColisCreateRequest, ColisResponse
 from app.modules.colis.service import ColisService
 
-router = APIRouter(tags=["colis (client)"])
+router = APIRouter(
+    tags=["colis (client)"], dependencies=[Depends(get_client_proprietaire)]
+)
 
 
 @router.post("/clients/{client_id}/colis", status_code=201, response_model=ColisResponse)
