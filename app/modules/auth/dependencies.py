@@ -80,3 +80,12 @@ def get_client_proprietaire(
     if utilisateur.id_client_expediteur != client_id:
         raise NotYourRecordException()
     return utilisateur
+
+
+def get_gestionnaire_ou_client(
+    utilisateur: Utilisateur = Depends(get_utilisateur_connecte),
+) -> Utilisateur:
+    """For the few routes a client may also use (read zones, create destinataires)."""
+    if utilisateur.role not in (RoleUtilisateur.GESTIONNAIRE, RoleUtilisateur.CLIENT):
+        raise WrongRoleException("Accès réservé au gestionnaire ou au client")
+    return utilisateur

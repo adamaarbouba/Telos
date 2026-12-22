@@ -31,10 +31,10 @@ only_gestionnaire = [Depends(get_gestionnaire)]
 app.include_router(auth_router)
 app.include_router(suivi_router)
 
-app.include_router(zones_router, dependencies=only_gestionnaire)
+app.include_router(zones_router)  # each route has its own guard
 app.include_router(livreurs_router, dependencies=only_gestionnaire)
 app.include_router(clients_router, dependencies=only_gestionnaire)
-app.include_router(destinataires_router, dependencies=only_gestionnaire)
+app.include_router(destinataires_router)  # each route has its own guard
 app.include_router(colis_router, dependencies=only_gestionnaire)
 app.include_router(colis_client_router, dependencies=[Depends(get_client_proprietaire)])
 app.include_router(colis_livreur_router, dependencies=[Depends(get_livreur_proprietaire)])
