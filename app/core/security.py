@@ -6,6 +6,8 @@ import jwt
 from app.core.config import settings
 
 ALGORITHM = "HS256"
+PASSWORD_MIN_LENGTH = 8
+PASSWORD_MAX_BYTES = 72  # bcrypt ignores everything after 72 bytes
 
 
 def hash_password(password: str) -> str:

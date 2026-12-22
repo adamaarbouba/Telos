@@ -11,14 +11,11 @@ import sys
 from pydantic import EmailStr, TypeAdapter, ValidationError
 
 from app.core.database import SessionLocal
-from app.core.security import hash_password
+from app.core.security import PASSWORD_MAX_BYTES, PASSWORD_MIN_LENGTH, hash_password
 from app.modules.utilisateurs.enums import RoleUtilisateur
 from app.modules.utilisateurs.exceptions import UtilisateurEmailAlreadyUsedException
 from app.modules.utilisateurs.models import Utilisateur
 from app.modules.utilisateurs.repository import UtilisateurRepository
-
-PASSWORD_MIN_LENGTH = 8
-PASSWORD_MAX_BYTES = 72  # bcrypt ignores everything after 72 bytes
 
 
 def ask_password() -> str:

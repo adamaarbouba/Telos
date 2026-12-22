@@ -9,3 +9,8 @@ class UtilisateurNotFoundException(NotFoundException):
 class UtilisateurEmailAlreadyUsedException(ConflictException):
     def __init__(self, email: str):
         super().__init__(f"Email {email} is already used by an account")
+
+
+class RecordAlreadyLinkedException(ConflictException):
+    def __init__(self, kind: str, record_id: int):
+        super().__init__(f"{kind} {record_id} already has an account")
