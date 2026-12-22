@@ -100,7 +100,7 @@ class ColisServiceImpl(ColisService):
         filters.id_client = client_id
         return self.repository.search(filters, ColisSort.DATE_DESC, params)
 
-    def track(self, numero_suivi: str) -> tuple[Colis, list[HistoriqueLivraison]]:
+    def suivre(self, numero_suivi: str) -> tuple[Colis, list[HistoriqueLivraison]]:
         colis = self.repository.get_by_numero(numero_suivi)
         if colis is None:
             raise TrackingNumberNotFoundException(numero_suivi)

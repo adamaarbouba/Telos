@@ -19,4 +19,4 @@ class HistoriqueResponse(SuiviEntry):
 class SuiviResponse(BaseModel):
     numero_suivi: str
     statut: StatutColis
-    historique: list[SuiviEntry]
+    etapes: list[SuiviEntry]
