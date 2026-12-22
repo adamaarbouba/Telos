@@ -1,3 +1,4 @@
+from app.core.pagination import Page, PageParams
 from app.modules.colis.enums import StatutColis
 from app.modules.colis.models import Colis
 from app.modules.colis.schemas import ColisCreateRequest, ColisResponse
@@ -34,3 +35,8 @@ def to_response(colis: Colis) -> ColisResponse:
         id_zone=colis.id_zone,
         id_livreur=colis.id_livreur,
     )
+
+
+def to_page(result: tuple, params: PageParams) -> Page[ColisResponse]:
+    items, total = result
+    return Page.create([to_response(x) for x in items], total, params)

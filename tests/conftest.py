@@ -8,6 +8,9 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
 
 from app.core.database import Base, get_db, url
+from app.modules.auth.dependencies import get_utilisateur_connecte
+from app.modules.utilisateurs.enums import RoleUtilisateur
+from app.modules.utilisateurs.models import Utilisateur
 from app.core.storage import LocalFileStorage, get_file_storage
 from app.main import app  # also registers every model on Base
 from app.modules.colis.repository import numero_seq
@@ -61,6 +64,10 @@ def client(connection, tmp_path):
             yield session
 
     app.dependency_overrides[get_db] = get_test_db
+    # the Part 1 tests act as a gestionnaire; the login itself is tested apart
+    app.dependency_overrides[get_utilisateur_connecte] = lambda: Utilisateur(
+        id=0, email="gestionnaire@test", role=RoleUtilisateur.GESTIONNAIRE
+    )
     app.dependency_overrides[get_file_storage] = lambda: LocalFileStorage(tmp_path)
     yield TestClient(app, raise_server_exceptions=False)
     app.dependency_overrides.clear()
