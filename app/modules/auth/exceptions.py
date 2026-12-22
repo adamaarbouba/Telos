@@ -26,3 +26,8 @@ class AccountNoLongerExistsException(UnauthorizedException):
 class WrongRoleException(ForbiddenException):
     def __init__(self, message: str = "Accès réservé au gestionnaire"):
         super().__init__(message)
+
+
+class NotYourRecordException(ForbiddenException):
+    def __init__(self):
+        super().__init__("Vous n'avez accès qu'à votre propre fiche")

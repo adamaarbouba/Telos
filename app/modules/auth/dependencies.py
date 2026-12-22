@@ -1,5 +1,5 @@
 import jwt
-from fastapi import Depends
+from fastapi import Depends, Path
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
@@ -9,6 +9,7 @@ from app.modules.auth.exceptions import (
     AccountNoLongerExistsException,
     InvalidTokenException,
     NotAuthenticatedException,
+    NotYourRecordException,
     WrongRoleException,
 )
 from app.modules.auth.service import AuthService
@@ -54,4 +55,28 @@ def get_gestionnaire(
     """Only a gestionnaire may pass: 401 without a valid token, 403 for another role."""
     if utilisateur.role != RoleUtilisateur.GESTIONNAIRE:
         raise WrongRoleException()
+    return utilisateur
+
+
+def get_livreur_proprietaire(
+    livreur_id: int = Path(),
+    utilisateur: Utilisateur = Depends(get_utilisateur_connecte),
+) -> Utilisateur:
+    """A livreur account may only use the URLs of its own livreur record."""
+    if utilisateur.role != RoleUtilisateur.LIVREUR:
+        raise WrongRoleException("Accès réservé au livreur")
+    if utilisateur.id_livreur != livreur_id:
+        raise NotYourRecordException()
+    return utilisateur
+
+
+def get_client_proprietaire(
+    client_id: int = Path(),
+    utilisateur: Utilisateur = Depends(get_utilisateur_connecte),
+) -> Utilisateur:
+    """A client account may only use the URLs of its own client record."""
+    if utilisateur.role != RoleUtilisateur.CLIENT:
+        raise WrongRoleException("Accès réservé au client")
+    if utilisateur.id_client_expediteur != client_id:
+        raise NotYourRecordException()
     return utilisateur
