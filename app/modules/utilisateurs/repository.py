@@ -1,6 +1,8 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.pagination import PageParams, paginate
+from app.modules.utilisateurs.enums import RoleUtilisateur
 from app.modules.utilisateurs.models import Utilisateur
 
 
@@ -28,6 +30,14 @@ class UtilisateurRepository:
         return self.db.scalar(
             select(Utilisateur).where(Utilisateur.id_client_expediteur == client_id)
         )
+
+    def list(
+        self, params: PageParams, role: RoleUtilisateur | None = None
+    ) -> tuple[list[Utilisateur], int]:
+        query = select(Utilisateur).order_by(Utilisateur.id)
+        if role is not None:
+            query = query.where(Utilisateur.role == role)
+        return paginate(self.db, query, params)
 
     def add(self, utilisateur: Utilisateur) -> None:
         self.db.add(utilisateur)

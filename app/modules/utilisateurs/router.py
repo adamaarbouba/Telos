@@ -1,7 +1,9 @@
 from fastapi import APIRouter, Depends
 
+from app.core.pagination import Page, PageParams
 from app.modules.utilisateurs import mapper
 from app.modules.utilisateurs.dependencies import get_utilisateur_service
+from app.modules.utilisateurs.enums import RoleUtilisateur
 from app.modules.utilisateurs.schemas import UtilisateurRequest, UtilisateurResponse
 from app.modules.utilisateurs.service import UtilisateurService
 
@@ -15,3 +17,21 @@ def create_utilisateur(
     service: UtilisateurService = Depends(get_utilisateur_service),
 ):
     return mapper.to_response(service.create(data))
+
+
+@router.get("", response_model=Page[UtilisateurResponse])
+def list_utilisateurs(
+    role: RoleUtilisateur | None = None,
+    params: PageParams = Depends(),
+    service: UtilisateurService = Depends(get_utilisateur_service),
+):
+    utilisateurs, total = service.list(params, role)
+    return Page.create([mapper.to_response(u) for u in utilisateurs], total, params)
+
+
+@router.get("/{utilisateur_id}", response_model=UtilisateurResponse)
+def get_utilisateur(
+    utilisateur_id: int,
+    service: UtilisateurService = Depends(get_utilisateur_service),
+):
+    return mapper.to_response(service.get(utilisateur_id))

@@ -1,10 +1,13 @@
+from app.core.pagination import PageParams
 from app.core.security import hash_password
 from app.modules.clients.service import ClientService
 from app.modules.livreurs.service import LivreurService
 from app.modules.utilisateurs import mapper
+from app.modules.utilisateurs.enums import RoleUtilisateur
 from app.modules.utilisateurs.exceptions import (
     RecordAlreadyLinkedException,
     UtilisateurEmailAlreadyUsedException,
+    UtilisateurNotFoundException,
 )
 from app.modules.utilisateurs.models import Utilisateur
 from app.modules.utilisateurs.repository import UtilisateurRepository
@@ -41,3 +44,14 @@ class UtilisateurServiceImpl(UtilisateurService):
         self.repository.add(utilisateur)
         self.repository.commit()
         return utilisateur
+
+    def get(self, utilisateur_id: int) -> Utilisateur:
+        utilisateur = self.repository.get_by_id(utilisateur_id)
+        if utilisateur is None:
+            raise UtilisateurNotFoundException(utilisateur_id)
+        return utilisateur
+
+    def list(
+        self, params: PageParams, role: RoleUtilisateur | None = None
+    ) -> tuple[list[Utilisateur], int]:
+        return self.repository.list(params, role)
