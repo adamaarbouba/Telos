@@ -23,6 +23,9 @@ cp .env.example .env
 | `DATABASE_URL` | used by the API; it must contain the same user, password and database. Write special characters of the password URL-encoded (`@` becomes `%40`) |
 | `JWT_SECRET_KEY` | secret that signs login tokens, required (the app refuses to start without it). Generate one with `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
 | `JWT_EXPIRE_MINUTES` | token lifetime, 60 by default |
+| `GROQ_API_KEY` | key of the chatbot (empty = the app starts, only the chatbot answers 503) |
+| `GROQ_MODEL` | chatbot model, `openai/gpt-oss-20b` by default |
+| `GROQ_TIMEOUT_SECONDS` | wait time for Groq, 15 by default |
 | `UPLOAD_DIR` | optional, folder for proof files (default `uploads`) |
 
 ## Run with Docker

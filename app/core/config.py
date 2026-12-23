@@ -10,6 +10,10 @@ class Settings(BaseSettings):
     # no default on purpose: without a secret key the app refuses to start
     jwt_secret_key: str
     jwt_expire_minutes: int = 60
+    # empty by default: without a key the app still starts, only the chatbot answers 503
+    groq_api_key: str = ""
+    groq_model: str = "openai/gpt-oss-20b"
+    groq_timeout_seconds: int = 15
 
 
 settings = Settings()
