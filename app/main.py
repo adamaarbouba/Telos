@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from app.core.exception_handlers import register_exception_handlers
 from app.modules.auth.dependencies import GESTIONNAIRE
 from app.modules.auth.router import router as auth_router
+from app.modules.chatbot.router import router as chatbot_router
 from app.modules.clients.router import router as clients_router
 from app.modules.colis.router import router as colis_router
 from app.modules.colis.router_client import router as colis_client_router
@@ -22,9 +23,10 @@ logging.basicConfig(
 app = FastAPI(title="SDMS - Smart Delivery Management System")
 register_exception_handlers(app)
 
-# public: POST /auth/login and GET /suivi/{numero_suivi}
+# public: POST /auth/login, GET /suivi/{numero_suivi}, POST /chatbot/messages
 app.include_router(auth_router)
 app.include_router(suivi_router)
+app.include_router(chatbot_router)
 
 app.include_router(zones_router)  # each route has its own guard
 app.include_router(livreurs_router, dependencies=GESTIONNAIRE)
