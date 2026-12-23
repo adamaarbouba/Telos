@@ -26,3 +26,9 @@ class UnauthorizedException(SDMSException):
     """401: we do not know who you are (wrong login, missing or bad token)."""
 
     status_code = 401
+
+
+class ServiceUnavailableException(SDMSException):
+    """503: an outside service (the AI model) does not work right now."""
+
+    status_code = 503
