@@ -34,7 +34,7 @@ from app.modules.utilisateurs.enums import RoleUtilisateur  # noqa: E402
 from app.modules.utilisateurs.models import Utilisateur  # noqa: E402
 
 
-@pytest.fixture(scope="session", autouse=True)
+@pytest.fixture(scope="session")
 def database():
     """Create the empty test database once, then build its tables with the migrations."""
     admin = create_engine(real_url, isolation_level="AUTOCOMMIT")
@@ -53,7 +53,7 @@ def database():
 
 
 @pytest.fixture
-def db():
+def db(database):
     """A session on the test database, which is emptied before each test."""
     tables = ", ".join(table.name for table in Base.metadata.sorted_tables)
     with engine.begin() as connection:
