@@ -25,3 +25,39 @@ def test_wrong_password_is_refused(secure_client, creer_compte):
 
 def test_management_route_needs_a_token(secure_client):
     assert secure_client.get("/livreurs").status_code == 401
+
+
+def test_client_cannot_use_a_management_route(secure_client, creer_compte, en_tete, db):
+    creer_compte("chef@test.ma")
+    chef = en_tete("chef@test.ma")
+    sara = secure_client.post(
+        "/clients",
+        headers=chef,
+        json={"nom": "A", "prenom": "B", "telephone": "0600000000", "email": "a@b.ma", "adresse": "1 rue"},
+    ).json()
+    creer_compte("sara@test.ma", RoleUtilisateur.CLIENT, id_client_expediteur=sara["id"])
+
+    response = secure_client.get("/livreurs", headers=en_tete("sara@test.ma"))
+
+    assert response.status_code == 403
+
+
+def test_livreur_only_reaches_their_own_route(secure_client, creer_compte, en_tete):
+    creer_compte("chef@test.ma")
+    chef = en_tete("chef@test.ma")
+    zone = secure_client.post(
+        "/zones", headers=chef, json={"nom": "Centre", "code_postal": "46000"}
+    ).json()
+    ids = []
+    for email in ("a@x.ma", "b@x.ma"):
+        livreur = secure_client.post(
+            "/livreurs",
+            headers=chef,
+            json={"nom": "N", "prenom": "P", "telephone": "0600000000", "vehicule": "Moto", "id_zone": zone["id"]},
+        ).json()
+        creer_compte(email, RoleUtilisateur.LIVREUR, id_livreur=livreur["id"])
+        ids.append(livreur["id"])
+    premier = en_tete("a@x.ma")
+
+    assert secure_client.get(f"/livreurs/{ids[0]}/colis", headers=premier).status_code == 200
+    assert secure_client.get(f"/livreurs/{ids[1]}/colis", headers=premier).status_code == 403
