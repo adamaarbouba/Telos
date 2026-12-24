@@ -110,11 +110,18 @@ Prefix with `uv run` when using uv.
 
 ## Tests
 
-With the database running (the tests create and use `sdms_test`, never your data):
+With the database running. The tests use their own database `sdms_test` (same server,
+built with the Alembic migrations and emptied before each test), never your data:
 
 ```bash
 uv run pytest
+uv run pytest --cov=app
 ```
+
+50 tests: the business rules and the state machine, two unit tests that need no
+database (password hashing, `construire_contexte`), and integration tests of the login,
+the rights and the chatbot. The language model is always a fake, so no key is needed.
+Coverage of `app`: **82%**.
 
 ## Architecture
 
