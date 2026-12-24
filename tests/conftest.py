@@ -22,12 +22,14 @@ from fastapi.testclient import TestClient  # noqa: E402
 from app.core.database import Base, SessionLocal, engine  # noqa: E402
 from app.core.security import hash_password  # noqa: E402
 from app.core.storage import LocalFileStorage, get_file_storage  # noqa: E402
+from app.core.exceptions import ServiceUnavailableException  # noqa: E402
 from app.main import app  # noqa: E402
 from app.modules.auth.dependencies import (  # noqa: E402
     get_client_proprietaire,
     get_livreur_proprietaire,
     get_utilisateur_connecte,
 )
+from app.modules.chatbot.client_ia import ClientIA, get_client_ia  # noqa: E402
 from app.modules.utilisateurs.enums import RoleUtilisateur  # noqa: E402
 from app.modules.utilisateurs.models import Utilisateur  # noqa: E402
 
@@ -72,6 +74,62 @@ def client(db, tmp_path):
     app.dependency_overrides[get_file_storage] = lambda: LocalFileStorage(tmp_path)
     yield TestClient(app, raise_server_exceptions=False)
     app.dependency_overrides.clear()
+
+
+class FauxClientIA(ClientIA):
+    """A fake model: always the same sentence, remembers what it was sent, can fail."""
+
+    def __init__(self):
+        self.messages = None
+        self.panne = False
+
+    def envoyer(self, messages):
+        self.messages = messages
+        if self.panne:
+            raise ServiceUnavailableException("Le chatbot est indisponible pour le moment")
+        return "Réponse de test"
+
+
+@pytest.fixture
+def faux_ia():
+    faux = FauxClientIA()
+    app.dependency_overrides[get_client_ia] = lambda: faux
+    yield faux
+    app.dependency_overrides.pop(get_client_ia)
+
+
+@pytest.fixture
+def secure_client(db):
+    """The real security: login, tokens and rights are all active."""
+    yield TestClient(app, raise_server_exceptions=False)
+    app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def creer_compte(db):
+    def creer(email, role=RoleUtilisateur.GESTIONNAIRE, password="motdepasse1", **liens):
+        db.add(
+            Utilisateur(
+                email=email, mot_de_passe_hash=hash_password(password), role=role, **liens
+            )
+        )
+        db.commit()
+
+    return creer
+
+
+@pytest.fixture
+def en_tete(secure_client):
+    """Log in and return the Authorization header."""
+
+    def connecter(email, password="motdepasse1"):
+        response = secure_client.post(
+            "/auth/login", data={"username": email, "password": password}
+        )
+        assert response.status_code == 200, response.text
+        return {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+    return connecter
 
 
 @pytest.fixture
