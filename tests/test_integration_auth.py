@@ -61,3 +61,18 @@ def test_livreur_only_reaches_their_own_route(secure_client, creer_compte, en_te
 
     assert secure_client.get(f"/livreurs/{ids[0]}/colis", headers=premier).status_code == 200
     assert secure_client.get(f"/livreurs/{ids[1]}/colis", headers=premier).status_code == 403
+
+
+def test_chatbot_failure_gives_503(secure_client, faux_ia):
+    faux_ia.panne = True
+
+    response = secure_client.post("/chatbot/messages", json={"question": "Que veut dire EN_STOCK ?"})
+
+    assert response.status_code == 503
+
+
+def test_chatbot_answers_without_a_token(secure_client, faux_ia):
+    response = secure_client.post("/chatbot/messages", json={"question": "Que veut dire EN_STOCK ?"})
+
+    assert response.status_code == 200
+    assert response.json()["reponse"] == "Réponse de test"
