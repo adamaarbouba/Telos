@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -10,3 +12,11 @@ class QuestionChatbot(BaseModel):
 
 class ReponseChatbot(BaseModel):
     reponse: str
+
+
+class EchangeResponse(BaseModel):
+    id: int
+    question: str
+    reponse: str
+    numero_suivi: str | None
+    date_creation: datetime

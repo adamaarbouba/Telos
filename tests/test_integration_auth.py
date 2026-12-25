@@ -76,3 +76,24 @@ def test_chatbot_answers_without_a_token(secure_client, faux_ia):
 
     assert response.status_code == 200
     assert response.json()["reponse"] == "Réponse de test"
+
+
+def test_gestionnaire_reads_the_chatbot_log(secure_client, faux_ia, creer_compte, en_tete):
+    creer_compte("chef@test.ma")
+    secure_client.post("/chatbot/messages", json={"question": "Que veut dire EN_STOCK ?"})
+
+    page = secure_client.get("/chatbot/echanges", headers=en_tete("chef@test.ma")).json()
+
+    assert page["total"] == 1
+    assert page["items"][0]["question"] == "Que veut dire EN_STOCK ?"
+    assert page["items"][0]["reponse"] == "Réponse de test"
+
+
+def test_chatbot_log_is_private_and_skips_failures(secure_client, faux_ia, creer_compte, en_tete):
+    creer_compte("chef@test.ma")
+    faux_ia.panne = True
+    secure_client.post("/chatbot/messages", json={"question": "Que veut dire EN_STOCK ?"})
+
+    assert secure_client.get("/chatbot/echanges").status_code == 401
+    page = secure_client.get("/chatbot/echanges", headers=en_tete("chef@test.ma")).json()
+    assert page["total"] == 0
