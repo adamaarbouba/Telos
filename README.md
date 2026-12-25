@@ -4,12 +4,14 @@ REST API for SmartLogi. It registers parcels (colis), assigns them to a livreur 
 right zone, enforces a strict delivery lifecycle, keeps a complete history, and offers
 filtering, sorting, keyword search and pagination.
 
-There is no authentication: the actor is identified by an id in the URL.
+Access is protected: every route needs a login token, except the login, the public
+tracking and the chatbot (see [Access rights](#access-rights)). A chatbot answers
+tracking questions through the Groq model.
 
 ## Technologies
 
-Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, PostgreSQL 16, pytest,
-Docker Compose.
+Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, PostgreSQL 16, JWT (PyJWT) and
+bcrypt, Groq (chatbot), pytest, Docker Compose.
 
 ## Configuration
 
@@ -149,11 +151,11 @@ assigned livreur only.
 - A zone, livreur, client or destinataire that is still used cannot be deleted.
 
 Errors share one format (`status`, `error`, `message`, `path`): 401 not logged in,
-403 wrong role or someone else's record, 404 unknown record, 409 not allowed in the current state, 422 invalid request.
+403 wrong role or someone else's record, 404 unknown record, 409 not allowed in the current state, 422 invalid request, 503 chatbot unavailable.
 
 ## Access rights
 
-Every route needs a token (`Authorization: Bearer ...`) except `POST /auth/login` and `GET /suivi/{numero_suivi}`.
+Every route needs a token (`Authorization: Bearer ...`) except `POST /auth/login`, `GET /suivi/{numero_suivi}` and `POST /chatbot/messages`.
 
 | Role | Allowed |
 |---|---|
@@ -185,8 +187,11 @@ leading `-` for descending. Lists take `page` and `size` (100 at most).
 
 ## Postman
 
-Import [docs/SDMS.postman_collection.json](docs/SDMS.postman_collection.json) and run the
-folder "Full delivery scenario". Choose a file in step 10 first.
+Import [docs/SDMS.postman_collection.json](docs/SDMS.postman_collection.json). Put the
+email and password of your gestionnaire in the collection variables
+`gestionnaire_email` and `gestionnaire_password`, then run the folder
+"Full delivery scenario". It creates the livreur and client accounts and logs in as each
+one when needed (the "Login as ..." steps). Choose a file in the proof step first.
 
 ## Swagger
 
