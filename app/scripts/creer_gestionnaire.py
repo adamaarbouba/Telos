@@ -12,6 +12,8 @@ from pydantic import EmailStr, TypeAdapter, ValidationError
 
 from app.core.database import SessionLocal
 from app.core.security import PASSWORD_MAX_BYTES, PASSWORD_MIN_LENGTH, hash_password
+from app.modules.clients import models as client_models  # noqa: F401  (the account links to it)
+from app.modules.livreurs import models as livreur_models  # noqa: F401
 from app.modules.utilisateurs.enums import RoleUtilisateur
 from app.modules.utilisateurs.exceptions import UtilisateurEmailAlreadyUsedException
 from app.modules.utilisateurs.models import Utilisateur
