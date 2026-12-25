@@ -36,7 +36,8 @@ cp .env.example .env
 docker compose up --build
 ```
 
-The API waits for the database, applies the migrations, then starts.
+The API reads the same `.env` (database, `JWT_SECRET_KEY`, `GROQ_API_KEY`). It waits for
+the database, applies the migrations, then starts.
 Swagger: http://localhost:8000/docs
 
 Ports 8000 and 5432 must be free.

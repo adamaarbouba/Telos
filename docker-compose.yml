@@ -11,7 +11,7 @@ services:
 
   api:
     build: .
-    env_file: .env
+    env_file: .env  # also gives the API JWT_SECRET_KEY and GROQ_API_KEY
     environment:
       DB_HOST: db
     volumes: [uploads:/srv/uploads]
