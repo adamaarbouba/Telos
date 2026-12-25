@@ -189,7 +189,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"livreur{{run}}@example.com\",\n  \"password\": \"motdepasse1\",\n  \"role\": \"LIVREUR\",\n  \"id_livreur\": \"{{livreur_id}}\"\n}"
+              "raw": "{\n  \"email\": \"livreur{{run}}@example.com\",\n  \"mot_de_passe\": \"motdepasse1\",\n  \"role\": \"LIVREUR\",\n  \"id_livreur\": \"{{livreur_id}}\"\n}"
             }
           }
         },
@@ -206,7 +206,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"client{{run}}@example.com\",\n  \"password\": \"motdepasse1\",\n  \"role\": \"CLIENT\",\n  \"id_client_expediteur\": \"{{client_id}}\"\n}"
+              "raw": "{\n  \"email\": \"client{{run}}@example.com\",\n  \"mot_de_passe\": \"motdepasse1\",\n  \"role\": \"CLIENT\",\n  \"id_client_expediteur\": \"{{client_id}}\"\n}"
             }
           }
         },
