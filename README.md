@@ -125,10 +125,10 @@ uv run pytest
 uv run pytest --cov=app
 ```
 
-50 tests: the business rules and the state machine, two unit tests that need no
+54 tests: the business rules and the state machine, two unit tests that need no
 database (password hashing, `construire_contexte`), and integration tests of the login,
 the rights and the chatbot. The language model is always a fake, so no key is needed.
-Coverage of `app`: **82%**.
+Coverage of `app`: **83%**.
 
 ## Architecture
 
