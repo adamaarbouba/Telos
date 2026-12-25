@@ -7,12 +7,59 @@
     {
       "key": "base_url",
       "value": "http://localhost:8000"
+    },
+    {
+      "key": "gestionnaire_email",
+      "value": "admin@smartlogi.ma"
+    },
+    {
+      "key": "gestionnaire_password",
+      "value": ""
     }
   ],
   "item": [
     {
       "name": "Full delivery scenario",
       "item": [
+        {
+          "name": "0. Login as gestionnaire",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{base_url}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "{{gestionnaire_email}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{gestionnaire_password}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set(\"token\", pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
+        },
         {
           "name": "1. Create zone",
           "request": {
@@ -130,6 +177,79 @@
           ]
         },
         {
+          "name": "4a. Create the livreur account",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/utilisateurs",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"livreur{{run}}@example.com\",\n  \"password\": \"motdepasse1\",\n  \"role\": \"LIVREUR\",\n  \"id_livreur\": \"{{livreur_id}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "4b. Create the client account",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/utilisateurs",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"client{{run}}@example.com\",\n  \"password\": \"motdepasse1\",\n  \"role\": \"CLIENT\",\n  \"id_client_expediteur\": \"{{client_id}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "4c. Login as the client",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{base_url}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "client{{run}}@example.com"
+                },
+                {
+                  "key": "password",
+                  "value": "motdepasse1"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set(\"token\", pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "5. Create colis",
           "request": {
             "method": "POST",
@@ -158,6 +278,45 @@
           ]
         },
         {
+          "name": "5a. Login as gestionnaire",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{base_url}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "{{gestionnaire_email}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{gestionnaire_password}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set(\"token\", pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "6. Assign livreur",
           "request": {
             "method": "PUT",
@@ -173,6 +332,45 @@
               "raw": "{\n  \"id_livreur\": \"{{livreur_id}}\"\n}"
             }
           }
+        },
+        {
+          "name": "6a. Login as the livreur",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{base_url}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "livreur{{run}}@example.com"
+                },
+                {
+                  "key": "password",
+                  "value": "motdepasse1"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set(\"token\", pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "7. COLLECTE",
@@ -258,6 +456,45 @@
               "raw": "{\n  \"statut\": \"LIVRE\",\n  \"commentaire\": \"Delivered\"\n}"
             }
           }
+        },
+        {
+          "name": "11a. Login as gestionnaire",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{base_url}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "{{gestionnaire_email}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{gestionnaire_password}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set(\"token\", pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "12. Public tracking",
@@ -676,5 +913,15 @@
         }
       ]
     }
-  ]
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  }
 }
