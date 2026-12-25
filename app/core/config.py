@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     groq_model: str = "openai/gpt-oss-20b"
     groq_timeout_seconds: int = 15
+    # web pages allowed to call the API from a browser (the React front), separated by commas
+    cors_origins: str = "http://localhost:5173,http://localhost:3000"
 
 
 settings = Settings()

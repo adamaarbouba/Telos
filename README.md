@@ -28,6 +28,7 @@ cp .env.example .env
 | `GROQ_API_KEY` | key of the chatbot (empty = the app starts, only the chatbot answers 503) |
 | `GROQ_MODEL` | chatbot model, `openai/gpt-oss-20b` by default |
 | `GROQ_TIMEOUT_SECONDS` | wait time for Groq, 15 by default |
+| `CORS_ORIGINS` | web pages allowed to call the API from a browser (the React front), separated by commas. Default: `http://localhost:5173,http://localhost:3000` |
 | `UPLOAD_DIR` | optional, folder for proof files (default `uploads`) |
 
 ## Run with Docker

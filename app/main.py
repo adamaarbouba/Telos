@@ -1,7 +1,9 @@
 import logging
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
+from app.core.config import settings
 from app.core.exception_handlers import register_exception_handlers
 from app.modules.auth.dependencies import GESTIONNAIRE
 from app.modules.auth.router import router as auth_router
@@ -22,6 +24,12 @@ logging.basicConfig(
 
 app = FastAPI(title="SDMS - Smart Delivery Management System")
 register_exception_handlers(app)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins.split(","),
+    allow_methods=["*"],
+    allow_headers=["Authorization", "Content-Type"],
+)
 
 # public: POST /auth/login, GET /suivi/{numero_suivi}, POST /chatbot/messages
 app.include_router(auth_router)
