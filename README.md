@@ -88,6 +88,9 @@ The model never touches the database. The app looks the colis up and sends only 
 | unknown tracking number | 404, the model is not called |
 | empty or over 500 characters | 422 |
 | no key, wrong key (401), quota (429), timeout, Groq down | 503, the reason is in the log (never the key) |
+| more than 10 questions in one minute from the same address | 429 |
+
+Every answered question is saved (question, answer, tracking number, date). A gestionnaire reads them with `GET /chatbot/echanges`. Questions are free text, so people may type personal data in them: the log is only for the gestionnaire. The 10 questions per minute limit is kept in memory, per address, in a single API process.
 
 ### Acceptance questions
 

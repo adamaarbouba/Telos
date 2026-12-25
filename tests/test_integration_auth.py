@@ -97,3 +97,11 @@ def test_chatbot_log_is_private_and_skips_failures(secure_client, faux_ia, creer
     assert secure_client.get("/chatbot/echanges").status_code == 401
     page = secure_client.get("/chatbot/echanges", headers=en_tete("chef@test.ma")).json()
     assert page["total"] == 0
+
+
+def test_eleventh_question_in_a_minute_gives_429(secure_client, faux_ia):
+    question = {"question": "Que veut dire EN_STOCK ?"}
+
+    codes = [secure_client.post("/chatbot/messages", json=question).status_code for _ in range(11)]
+
+    assert codes == [200] * 10 + [429]

@@ -29,6 +29,7 @@ from app.modules.auth.dependencies import (  # noqa: E402
     get_livreur_proprietaire,
     get_utilisateur_connecte,
 )
+from app.modules.chatbot.limiter import questions_recentes  # noqa: E402
 from app.modules.chatbot.client_ia import ClientIA, get_client_ia  # noqa: E402
 from app.modules.utilisateurs.enums import RoleUtilisateur  # noqa: E402
 from app.modules.utilisateurs.models import Utilisateur  # noqa: E402
@@ -101,6 +102,7 @@ def faux_ia():
 @pytest.fixture
 def secure_client(db):
     """The real security: login, tokens and rights are all active."""
+    questions_recentes.clear()  # the chatbot limit starts again for each test
     yield TestClient(app, raise_server_exceptions=False)
     app.dependency_overrides.clear()
 

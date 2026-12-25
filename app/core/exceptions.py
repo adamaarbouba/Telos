@@ -32,3 +32,9 @@ class ServiceUnavailableException(SDMSException):
     """503: an outside service (the AI model) does not work right now."""
 
     status_code = 503
+
+
+class TooManyRequestsException(SDMSException):
+    """429: too many questions in a short time."""
+
+    status_code = 429
