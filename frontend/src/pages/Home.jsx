@@ -15,7 +15,7 @@ export default function Home() {
 
   return (
     <>
-      <PageHead meta={<span className="accent">SmartLogi deliveries</span>} title="Where is my" script="parcel?">
+      <PageHead meta={<span className="accent">Telos deliveries</span>} title="Where is my" script="parcel?">
         Type the tracking number you were given. No account needed.
       </PageHead>
 

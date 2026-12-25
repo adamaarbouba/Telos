@@ -10,7 +10,7 @@ from sqlalchemy import create_engine, make_url, text
 
 # Test settings come first: the app reads them when it is imported.
 # Same database server, but another database: your own data is never touched.
-TEST_DB = "sdms_test"
+TEST_DB = "telos_test"
 real_url = make_url(os.environ.get("DATABASE_URL") or dotenv_values(".env")["DATABASE_URL"])
 os.environ["DATABASE_URL"] = real_url.set(database=TEST_DB).render_as_string(hide_password=False)
 os.environ["JWT_SECRET_KEY"] = "test-secret-key-at-least-32-characters-long"

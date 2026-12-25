@@ -1,6 +1,6 @@
 """Create the first gestionnaire (manager account).
 
-Usage: python -m app.scripts.creer_gestionnaire --email admin@smartlogi.ma
+Usage: python -m app.scripts.creer_gestionnaire --email admin@telos.ma
 The password is typed on the keyboard, never written in the command.
 """
 

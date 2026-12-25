@@ -6,7 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
-from app.core.exceptions import SDMSException
+from app.core.exceptions import TelosException
 
 logger = logging.getLogger(__name__)
 
@@ -25,8 +25,8 @@ def error_response(request: Request, status: int, message: str) -> JSONResponse:
 
 
 def register_exception_handlers(app: FastAPI) -> None:
-    @app.exception_handler(SDMSException)
-    def sdms_error(request: Request, exc: SDMSException):
+    @app.exception_handler(TelosException)
+    def telos_error(request: Request, exc: TelosException):
         return error_response(request, exc.status_code, exc.message)
 
     @app.exception_handler(RequestValidationError)

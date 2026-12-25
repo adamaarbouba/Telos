@@ -1,6 +1,6 @@
 # Telos front
 
-React front of the SDMS API (Vite, React Router, GSAP, Lenis). Plain JavaScript.
+React front of the Telos API (Vite, React Router, GSAP, Lenis). Plain JavaScript.
 
 ```bash
 cp .env.example .env      # VITE_API_URL, where the API runs

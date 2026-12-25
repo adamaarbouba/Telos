@@ -60,7 +60,7 @@ export default function Layout() {
       </main>
       <footer className="site-footer">
         <div className="shell mono muted">
-          <span>© 2026 Telos · SmartLogi</span>
+          <span>© 2026 Telos</span>
           <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Back to top ↑</a>
         </div>
       </footer>

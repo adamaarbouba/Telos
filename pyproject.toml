@@ -1,5 +1,5 @@
 [project]
-name = "sdms"
+name = "telos"
 version = "0.1.0"
 description = "Smart Delivery Management System API"
 readme = "README.md"

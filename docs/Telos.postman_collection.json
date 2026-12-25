@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "SDMS",
+    "name": "Telos",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -10,7 +10,7 @@
     },
     {
       "key": "gestionnaire_email",
-      "value": "admin@smartlogi.ma"
+      "value": "admin@telos.ma"
     },
     {
       "key": "gestionnaire_password",

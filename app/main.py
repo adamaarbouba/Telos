@@ -22,7 +22,7 @@ logging.basicConfig(
     level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
 )
 
-app = FastAPI(title="SDMS - Smart Delivery Management System")
+app = FastAPI(title="Telos - Smart Delivery Management System")
 register_exception_handlers(app)
 app.add_middleware(
     CORSMiddleware,
