@@ -5,6 +5,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { useAuth } from "../auth";
 import { reduced } from "./motion";
+import ChatWidget from "./ChatWidget";
+import { Barcode } from "./paper";
+import BrandMark from "./public/BrandMark";
 
 export default function Layout() {
   const { user, logout } = useAuth();
@@ -41,7 +44,7 @@ export default function Layout() {
     <>
       <div className="site-header" ref={header}>
         <div className="shell">
-          <Link to="/" className="brand">Telos</Link>
+          <Link to="/" className="brand" aria-label="Telos, home"><BrandMark /><span>Telos</span></Link>
           <nav className="nav mono">
             <NavLink to="/">Track</NavLink>
             {user ? (
@@ -59,11 +62,15 @@ export default function Layout() {
         <Outlet />
       </main>
       <footer className="site-footer">
-        <div className="shell mono muted">
-          <span>© 2026 Telos</span>
-          <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Back to top ↑</a>
+        <div className="shell">
+          <div className="foot-strip" aria-hidden="true"><Barcode value="TELOS-2026-DELIVERIES" label={false} /></div>
+          <div className="foot-row mono">
+            <span>© 2026 Telos, delivery office</span>
+            <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Back to top ↑</a>
+          </div>
         </div>
       </footer>
+      <ChatWidget />
     </>
   );
 }
