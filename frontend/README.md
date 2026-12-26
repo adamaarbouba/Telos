@@ -27,6 +27,17 @@ call still gets 401 or 403 from the API. A 401 signs the user out.
 
 ## Style
 
-Dark editorial look: Fraunces for titles, Bricolage Grotesque for text, DM Mono for
-labels, Courgette for one script word per screen, one accent colour (`--accent` in
-`src/styles.css`). Motion respects `prefers-reduced-motion`.
+"Paper trail": a parcel is paper on a dark desk. Labels with notched edges, a tear line,
+a barcode, and ink stamps that thump on when a status changes. Fraunces for titles,
+Bricolage Grotesque for text, DM Mono for labels, Courgette for one script word per
+screen, one accent colour (stamp red, `--accent` in `src/styles.css`). The shared pieces
+are `Ticket`, `Stamp` and `Barcode` in `src/components/paper.jsx` with `src/paper.css`.
+Motion respects `prefers-reduced-motion`.
+
+## Chat
+
+The floating "Ask the front desk" button (`src/components/ChatWidget.jsx`) is on every
+page. The API answers each question on its own (no history, no streaming), so the
+widget keeps the thread in `sessionStorage` and sends a tracking number as context when
+the question or the current `/suivi/:numero` page has one. Any page can open it with
+`window.dispatchEvent(new CustomEvent("telos:chat", { detail: { open: true, question: "..." } }))`.
