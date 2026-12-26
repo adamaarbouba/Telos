@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Reveal, SplitTitle } from "./motion";
+import { Stamp, statusTone } from "./paper";
 
 export function PageHead({ back, meta, title, script, children }) {
   return (
@@ -40,10 +41,9 @@ export function Field({ label, as, options, blank = "Choose", children, ...props
   );
 }
 
-const DONE = ["LIVRE"];
+/** A parcel status as a small ink stamp on the dark desk. */
 export function Status({ value }) {
-  const kind = DONE.includes(value) ? "done" : "going";
-  return <span className={`status ${kind}`}>{value}</span>;
+  return <Stamp onDark small rotate={0} tone={statusTone(value)}>{value.replace("_", " ")}</Stamp>;
 }
 
 export const ErrorText = ({ children }) => (children ? <p className="error" role="alert">{children}</p> : null);

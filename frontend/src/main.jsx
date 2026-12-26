@@ -6,6 +6,10 @@ import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource/dm-mono/400.css";
 import "@fontsource/courgette";
 import "./styles.css";
+import "./paper.css";
+import "./public.css";
+import "./dashboard.css";
+import "./chat.css";
 import { AuthProvider } from "./auth";
 import App from "./App";
 

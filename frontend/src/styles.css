@@ -1,13 +1,23 @@
 /* ---------- tokens ---------- */
 :root {
-  --bg: #0b0b0e;
-  --text: #ece8e1;
-  --muted: #8d8c93;
-  --line: rgba(236, 232, 225, 0.1);
-  --accent: #10b981; /* the one accent of the whole app */
-  --accent-soft: rgba(16, 185, 129, 0.16);
+  /* the desk: warm near-black. Paper things sit on it. */
+  --bg: #0d0c0b;
+  --text: #ece6da;
+  --muted: #8f8a80;
+  --line: rgba(236, 230, 218, 0.11);
+  /* the one accent of the whole app: a stamp-ink red */
+  --accent: #ff6244;
+  --accent-soft: rgba(255, 98, 68, 0.16);
   --amber: #e0a537;
   --danger: #e5766b;
+  /* paper and ink, used on tickets, labels and the chat sheet */
+  --paper: #eee6d3;
+  --paper-2: #e3d9c0;
+  --ink: #1b1915;
+  --ink-soft: #6a6355;
+  --stamp-red: #c8321e;
+  --stamp-green: #23764a;
+  --stamp-blue: #26457f;
   --serif: "Fraunces Variable", Georgia, serif;
   --sans: "Bricolage Grotesque Variable", sans-serif;
   --mono: "DM Mono", monospace;
@@ -39,8 +49,8 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(60% 55% at 15% 0%, rgba(16, 185, 129, 0.24), transparent 70%),
-    radial-gradient(45% 45% at 90% 8%, rgba(16, 185, 129, 0.1), transparent 70%);
+    radial-gradient(60% 55% at 15% 0%, rgba(255, 98, 68, 0.17), transparent 70%),
+    radial-gradient(45% 45% at 90% 8%, rgba(224, 165, 55, 0.08), transparent 70%);
 }
 /* faint film grain, a single static layer */
 body::after {
@@ -131,7 +141,7 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1; }
 .chip { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 0.2rem 0.7rem; font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 .status { display: inline-flex; align-items: center; gap: 0.5rem; border: 1px solid var(--line); border-radius: 999px; padding: 0.25rem 0.8rem; font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; }
 .status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
-.status.done::before { background: var(--accent); }
+.status.done::before { background: var(--stamp-green); }
 .status.going::before { background: var(--amber); }
 
 /* forms: mono label, one bottom border */
