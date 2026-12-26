@@ -1,10 +1,25 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { api } from "../api";
 import ColisRows from "../components/ColisRows";
 import { Reveal } from "../components/motion";
-import { Button, ErrorText, Field, Pager, useAction } from "../components/ui";
+import { Stamp, statusTone } from "../components/paper";
+import { Chips, Desk, Empty, Ghosts, LedgerTabs } from "../components/dash/kit";
+import { ErrorText, Pager, useAction } from "../components/ui";
 import { useList } from "../hooks";
 import Resource from "./Resource";
+
+const stampDay = (iso) => new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+const count = (statut) => api(`/colis?size=1${statut ? `&statut=${statut}` : ""}`).then((r) => r.total);
+const loadTallies = async () => {
+  const [all, depot, road, done] = await Promise.all([count(), count("EN_STOCK"), count("EN_TRANSIT"), count("LIVRE")]);
+  return [
+    { label: "All parcels", value: all, tone: "red" },
+    { label: "At the depot", value: depot, tone: "blue" },
+    { label: "On the road", value: road, tone: "blue" },
+    { label: "Delivered", value: done, tone: "green" },
+  ];
+};
 
 const STATUTS = ["CREE", "COLLECTE", "EN_STOCK", "EN_TRANSIT", "LIVRE"];
 const TABS = ["Parcels", "Couriers", "Clients", "Zones", "Accounts", "Chatbot"];
@@ -13,15 +28,16 @@ export default function ManagerView() {
   const [tab, setTab] = useState("Parcels");
   return (
     <>
-      <div className="tabs">
-        {TABS.map((t) => <Button key={t} small className={tab === t ? "on" : ""} onClick={() => setTab(t)}>{t}</Button>)}
+      <Desk load={loadTallies} label="Parcel tallies" />
+      <LedgerTabs tabs={TABS} value={tab} onChange={setTab} label="Desk sections" />
+      <div className="ledger-body" role="tabpanel" aria-labelledby={`tab-${tab}`}>
+        {tab === "Parcels" && <Parcels />}
+        {tab === "Couriers" && <Couriers />}
+        {tab === "Clients" && <Clients />}
+        {tab === "Zones" && <Zones />}
+        {tab === "Accounts" && <Accounts />}
+        {tab === "Chatbot" && <ChatLog />}
       </div>
-      {tab === "Parcels" && <Parcels />}
-      {tab === "Couriers" && <Couriers />}
-      {tab === "Clients" && <Clients />}
-      {tab === "Zones" && <Zones />}
-      {tab === "Accounts" && <Accounts />}
-      {tab === "Chatbot" && <ChatLog />}
     </>
   );
 }
@@ -42,30 +58,48 @@ function Parcels() {
 
   const actions = (c) => (
     <>
-      <select aria-label="Assign a livreur" className="mono" value={c.id_livreur ?? ""} disabled={busy || c.statut === "LIVRE"}
-        onChange={(e) => e.target.value && assign(c, e.target.value)} style={{ background: "transparent", border: "1px solid var(--line)", borderRadius: 999, padding: "0.4rem 0.8rem" }}>
-        <option value="" style={{ background: "#0b0b0e" }}>Assign a livreur</option>
-        {(livreurs.data?.items ?? []).map((l) => <option key={l.id} value={l.id} style={{ background: "#0b0b0e" }}>{l.prenom} {l.nom}</option>)}
+      <select aria-label={`Assign a livreur to ${c.numero_suivi}`} className="pselect" value={c.id_livreur ?? ""} disabled={busy || c.statut === "LIVRE"}
+        onChange={(e) => e.target.value && assign(c, e.target.value)}>
+        <option value="">Assign a livreur</option>
+        {(livreurs.data?.items ?? []).map((l) => <option key={l.id} value={l.id}>{l.prenom} {l.nom}</option>)}
       </select>
-      <Button small onClick={() => toggleHistory(c)}>{history[c.id] ? "Hide history" : "History"}</Button>
+      <button type="button" className="pbtn" aria-expanded={!!history[c.id]} onClick={() => toggleHistory(c)}>{history[c.id] ? "Hide history" : "History"}</button>
     </>
   );
   const extra = (c) => history[c.id] && (
-    <div className="row-extra sub mono">
-      {history[c.id].map((h, i) => <div key={i}>{h.statut} · {new Date(h.date_changement).toLocaleString("en-GB")}{h.commentaire ? ` · ${h.commentaire}` : ""}</div>)}
+    <div className="history-slip">
+      <span className="ink-mono">Trail of {c.numero_suivi}</span>
+      <ol>
+        {history[c.id].map((h, i) => (
+          <li key={i}>
+            <Stamp small rotate={0} tone={statusTone(h.statut)}>{h.statut.replace("_", " ")}</Stamp>
+            <span className="when">{stampDay(h.date_changement)}</span>
+            {h.commentaire && <span className="note">{h.commentaire}</span>}
+          </li>
+        ))}
+      </ol>
     </div>
   );
 
   return (
     <section>
-      <div className="form-grid">
-        <Field label="Search" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="Number, city, description" />
-        <Field label="Status" as="select" blank="All" value={statut} onChange={(e) => { setStatut(e.target.value); setPage(1); }} options={STATUTS.map((s) => ({ value: s, label: s }))} />
+      <div className="lf">
+        <label className="lf-search">
+          <span className="label">Search</span>
+          <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="Number, city, description" />
+        </label>
+        <div className="lf-status">
+          <span className="label" id="status-label">Status</span>
+          <Chips label="Status" value={statut} onChange={(v) => { setStatut(v); setPage(1); }}
+            options={[["", "All"], ...STATUTS.map((s) => [s, s.replace("_", " ")])]} />
+        </div>
       </div>
       <ErrorText>{error || list.error}</ErrorText>
+      {!list.data && !list.error && <Ghosts />}
       {list.data && (
         <Reveal>
-          <ColisRows items={list.data.items} actions={actions} extra={extra} />
+          <ColisRows items={list.data.items} actions={actions} extra={extra}
+            empty={<Empty title="No parcel matches." text="Try another word or clear the status." stamp="Nothing" />} />
           <Pager page={page} setPage={setPage} pages={list.data.pages} />
         </Reveal>
       )}
@@ -130,14 +164,19 @@ function ChatLog() {
   return (
     <section>
       <ErrorText>{list.error}</ErrorText>
+      {!list.data && !list.error && <Ghosts n={3} />}
       {list.data && (
         <>
-          {!list.data.items.length && <p className="empty">No question asked yet.</p>}
-          <div className="rows">
+          {!list.data.items.length && <Empty title="No question asked yet." text="When someone asks the assistant, the conversation is filed here." stamp="Silent" />}
+          <div className="transcript">
             {list.data.items.map((e) => (
-              <div className="row" key={e.id}>
-                <div><div className="name">{e.question}</div><div className="sub">{e.reponse}</div></div>
-                <div className="sub mono">{e.numero_suivi ?? "no parcel"} · {new Date(e.date_creation).toLocaleString("en-GB")}</div>
+              <div className="exchange" key={e.id}>
+                <div className="exchange-meta mono">
+                  <span>{new Date(e.date_creation).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</span>
+                  {e.numero_suivi ? <Link to={`/suivi/${e.numero_suivi}`}>{e.numero_suivi}</Link> : <span className="muted">no parcel</span>}
+                </div>
+                <p className="bubble-q">{e.question}</p>
+                <div className="bubble-a paper-noise"><span className="ink-mono">Assistant</span><p>{e.reponse}</p></div>
               </div>
             ))}
           </div>

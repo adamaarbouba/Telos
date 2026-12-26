@@ -1,16 +1,19 @@
 import { useState } from "react";
 import { api } from "../api";
+import { Empty, Ghosts, PaperField, useTearNotch } from "../components/dash/kit";
 import { Reveal } from "../components/motion";
-import { Button, ErrorText, Field, Pager, useAction } from "../components/ui";
+import { Ticket } from "../components/paper";
+import { Button, ErrorText, Pager, useAction } from "../components/ui";
 import { useList } from "../hooks";
 
-/** A list with a small "add" form and a delete button, for any simple resource. */
+/** A ledger with a small "add" slip and a delete button, for any simple resource. */
 export default function Resource({ path, noun, title, sub, fields, canDelete = true }) {
   const [page, setPage] = useState(1);
   const list = useList(path, { page, size: 10 });
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({});
   const { error, busy, run } = useAction();
+  const slip = useTearNotch();
 
   async function add(e) {
     e.preventDefault();
@@ -31,34 +34,43 @@ export default function Resource({ path, noun, title, sub, fields, canDelete = t
 
   return (
     <section>
-      <Button solid arrow onClick={() => setOpen(!open)}>{open ? "Close" : `Add a ${noun}`}</Button>
+      <Button solid arrow onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Close" : `Add a ${noun}`}</Button>
       {open && (
-        <form onSubmit={add} style={{ marginTop: "2rem" }}>
-          <div className="form-grid">
-            {fields.map((f) => (
-              <Field key={f.key} label={f.label} type={f.type ?? "text"} as={f.select ? "select" : undefined} options={f.select}
-                value={form[f.key] ?? ""} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} required={!f.optional} />
-            ))}
-          </div>
-          <Button solid disabled={busy}>Save</Button>
-        </form>
+        <Ticket className="add-slip" ref={slip} style={{ marginTop: "1.8rem" }}>
+          <form onSubmit={add}>
+            <div className="slip-title"><span className="ink-mono">New {noun}</span><span className="ink-script">fill in the blanks</span></div>
+            <div className="pf-grid">
+              {fields.map((f) => (
+                <PaperField key={f.key} label={f.label} type={f.type ?? "text"} as={f.select ? "select" : undefined} options={f.select}
+                  value={form[f.key] ?? ""} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} required={!f.optional} />
+              ))}
+            </div>
+            <hr className="tear" />
+            <div className="slip-foot-row">
+              <ErrorText>{error}</ErrorText>
+              <button className="pbtn solid" disabled={busy}>Save {noun}</button>
+            </div>
+          </form>
+        </Ticket>
       )}
-      <ErrorText>{error || list.error}</ErrorText>
+      {!open && <ErrorText>{error}</ErrorText>}
+      <ErrorText>{list.error}</ErrorText>
+      {!list.data && !list.error && <Ghosts n={5} />}
       {list.data && (
         <Reveal>
-          <div className="rows" style={{ marginTop: "2rem" }}>
-            {list.data.items.map((r) => (
-              <div className="row" key={r.id}>
-                <div><div className="name">{title(r)}</div><div className="sub">{sub(r)}</div></div>
-                <div className="sub mono">#{r.id}</div>
-                <span />
-                <div className="actions">
-                  {canDelete && <Button small danger disabled={busy} onClick={() => remove(r)}>Delete</Button>}
+          {list.data.items.length ? (
+            <div className="ledger" role="list">
+              {list.data.items.map((r) => (
+                <div className="lrow" role="listitem" key={r.id}>
+                  <span className="lno">#{r.id}</span>
+                  <div className="lbody"><div className="lname">{title(r)}</div><div className="lsub">{sub(r)}</div></div>
+                  {canDelete && <button type="button" className="pbtn danger" disabled={busy} onClick={() => remove(r)} aria-label={`Delete ${noun} ${title(r)}`}>Delete</button>}
                 </div>
-              </div>
-            ))}
-          </div>
-          {!list.data.items.length && <p className="empty">Nothing here yet.</p>}
+              ))}
+            </div>
+          ) : (
+            <Empty title={`No ${noun} on file.`} text="The page is blank. Add the first line above." stamp="Blank" />
+          )}
           <Pager page={page} setPage={setPage} pages={list.data.pages} />
         </Reveal>
       )}
