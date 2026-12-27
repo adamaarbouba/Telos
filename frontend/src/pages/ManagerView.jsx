@@ -190,7 +190,7 @@ function ChatLog() {
       {list.data && (
         <>
           {!list.data.items.length && <Empty title="No question asked yet." text="When someone asks the assistant, the conversation is filed here." stamp="Silent" />}
-          <div className="transcript" ref={box} hidden={!list.data.items.length}>
+          <div className="transcript" data-lenis-prevent ref={box} hidden={!list.data.items.length}>
             {list.data.items.map((e) => (
               <div className="exchange" key={e.id}>
                 <div className="exchange-meta mono">

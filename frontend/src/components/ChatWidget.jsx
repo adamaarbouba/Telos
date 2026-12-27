@@ -300,7 +300,7 @@ export default function ChatWidget() {
           </header>
 
           <div className="chat-body">
-            <div ref={list} className="chat-list" onScroll={onScroll} aria-live="polite" aria-relevant="additions text" role="log">
+            <div ref={list} data-lenis-prevent className="chat-list" onScroll={onScroll} aria-live="polite" aria-relevant="additions text" role="log">
               {!messages.length ? (
                 <div className="chat-empty">
                   <div className="chat-greet" style={{ "--i": 0 }}>
