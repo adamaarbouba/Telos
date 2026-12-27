@@ -12,11 +12,8 @@ import "./public.css";
 import "./dashboard.css";
 import "./chat.css";
 import "./type.css";
-import "./theme.css";
 import { AuthProvider } from "./auth";
 import App from "./App";
-
-try { document.documentElement.dataset.theme = localStorage.getItem("telos-theme") || "navy"; } catch { document.documentElement.dataset.theme = "navy"; }
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>

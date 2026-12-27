@@ -1,17 +1,17 @@
 /* ---------- tokens ---------- */
 :root {
   /* the desk: warm near-black. Paper things sit on it. */
-  --bg: #0e0d0c;
-  --text: #ece6da;
-  --muted: #8f8a80;
-  --line: rgba(236, 230, 218, 0.11);
-  --rib: rgba(199, 159, 107, 0.045);      /* desk ridges */
-  --glow-a: rgba(255, 98, 68, 0.13);      /* soft light pools behind the page head */
-  --glow-b: rgba(199, 159, 107, 0.14);
-  --bg-rgb: 14, 13, 12;
+  --bg: #0b1324;
+  --text: #f3efe6;
+  --muted: #98a2b8;
+  --line: rgba(243, 239, 230, 0.13);
+  --rib: rgba(120, 160, 255, 0.055);      /* desk ridges */
+  --glow-a: rgba(255, 122, 61, 0.13);      /* soft light pools behind the page head */
+  --glow-b: rgba(90, 130, 255, 0.2);
+  --bg-rgb: 11, 19, 36;
   /* the one accent of the whole app: a stamp-ink red */
-  --accent: #ff6244;
-  --accent-soft: rgba(255, 98, 68, 0.16);
+  --accent: #ff7a3d;
+  --accent-soft: rgba(255, 122, 61, 0.18);
   --amber: #e0a537;
   --danger: #e5766b;
   /* paper and ink, used on tickets, labels and the chat sheet */
