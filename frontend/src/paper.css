@@ -2,7 +2,11 @@
    A parcel is a paper label lying on a dark desk. Ink on paper, stamps on top. */
 
 /* kraft fibre: noise stretched sideways so it reads as cardboard fibre, plus fine speckle */
-:root, .paper-noise { --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='0.012 0.55' numOctaves='3' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.30  0 0 0 0 0.19  0 0 0 0 0.07  0 0 0 0.9 -0.18'/></filter><filter id='s'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.25  0 0 0 0 0.15  0 0 0 0 0.05  0 0 0 0.5 -0.1'/></filter><rect width='100%' height='100%' filter='url(%23f)'/><rect width='100%' height='100%' filter='url(%23s)'/></svg>"); --corrugation: repeating-linear-gradient(90deg, rgba(70, 42, 12, 0.13) 0 2px, rgba(255, 225, 170, 0.07) 2px 4px, rgba(0, 0, 0, 0) 4px 9px); }
+/* kraft board: soft mottling (recycled pulp), sparse dark flecks and pale fibres, fine flute shading */
+:root, .paper-noise {
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='m' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.018' numOctaves='3' seed='11' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.36  0 0 0 0 0.22  0 0 0 0 0.08  0 0 0 0.85 -0.3'/></filter><filter id='d' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.2  0 0 0 0 0.12  0 0 0 0 0.04  0 0 0 9 -6.9'/></filter><filter id='p' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.55 0.9' numOctaves='2' seed='21' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 0.93  0 0 0 0 0.78  0 0 0 8 -6.4'/></filter><rect width='100%' height='100%' filter='url(%23m)'/><rect width='100%' height='100%' filter='url(%23d)'/><rect width='100%' height='100%' filter='url(%23p)'/></svg>");
+  --corrugation: repeating-linear-gradient(90deg, rgba(60, 34, 8, 0.10) 0, rgba(60, 34, 8, 0) 2.5px, rgba(255, 236, 196, 0.10) 4px, rgba(60, 34, 8, 0.10) 6px);
+}
 
 /* Wrapper gives the soft shadow (a mask would clip a normal box-shadow) */
 .ticket-wrap { filter: drop-shadow(0 22px 28px rgba(0, 0, 0, 0.55)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)); }
@@ -14,10 +18,10 @@
   background:
     var(--grain),
     var(--corrugation),
-    radial-gradient(120% 80% at 25% 0%, rgba(255, 226, 170, 0.35), transparent 62%),
+    radial-gradient(110% 70% at 22% 0%, rgba(255, 232, 186, 0.38), transparent 60%),
+    radial-gradient(90% 60% at 100% 100%, rgba(80, 46, 12, 0.22), transparent 70%),
     linear-gradient(180deg, var(--paper), var(--paper-2));
-  /* darker cut edge and a lighter top edge, like a torn box panel */
-  box-shadow: inset 0 0 0 1px rgba(60, 34, 8, 0.35), inset 0 -14px 20px -12px rgba(60, 34, 8, 0.45), inset 0 12px 18px -14px rgba(255, 232, 180, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(70, 40, 10, 0.4), inset 0 -16px 22px -14px rgba(70, 40, 10, 0.5), inset 0 14px 20px -16px rgba(255, 236, 190, 0.6);
   border-radius: 6px;
   -webkit-mask:
     radial-gradient(circle var(--notch) at 0 var(--notch-y), transparent 97%, #000) left / 51% 100% no-repeat,
@@ -69,4 +73,12 @@
   transform: rotate(-2.5deg); background: linear-gradient(180deg, rgba(240, 228, 196, 0.72), rgba(222, 206, 168, 0.66));
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
   clip-path: polygon(0 0, 3% 22%, 0 46%, 3% 70%, 0 100%, 100% 100%, 97% 70%, 100% 46%, 97% 22%, 100% 0);
+}
+
+/* the cut edge of the board: you can see the wavy flute between the two liners */
+.ticket:not(.plain)::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 9px; pointer-events: none;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'><path d='M0 9 C0 2 3.5 1 7 5 C10.5 9 14 8 14 1 L14 9 Z' fill='%236f4d24' fill-opacity='.55'/><path d='M0 5 C3.5 -1 7 1 7 5 C7 9 10.5 9 14 5' fill='none' stroke='%23fbe7bd' stroke-opacity='.45' stroke-width='.8'/></svg>") repeat-x bottom left / 14px 9px;
+  border-radius: 0 0 6px 6px; opacity: 0.9;
 }
