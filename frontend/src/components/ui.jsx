@@ -2,11 +2,12 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Reveal, SplitTitle } from "./motion";
 import { Stamp, statusTone } from "./paper";
+import Arrow from "./Arrow";
 
 export function PageHead({ back, meta, title, script, children }) {
   return (
     <header className="head">
-      {back && <Link className="back mono" to={back.to}>← {back.label}</Link>}
+      {back && <Link className="back mono" to={back.to}><Arrow dir="w" /> {back.label}</Link>}
       <div className="meta mono">{meta}</div>
       <SplitTitle text={title} script={script} />
       {children && <Reveal delay={0.3}><p className="lead">{children}</p></Reveal>}
@@ -19,7 +20,7 @@ export function Button({ children, solid, small, danger, arrow, className, ...pr
   return (
     <button className={classes} {...props}>
       {children}
-      {arrow && <span className="arrow">↗</span>}
+      {arrow && <span className="arrow"><Arrow dir="ne" /></span>}
     </button>
   );
 }

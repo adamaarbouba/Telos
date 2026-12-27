@@ -1,3 +1,4 @@
+import Arrow from "../components/Arrow";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import gsap from "gsap";
@@ -152,7 +153,7 @@ export default function Suivi() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [error]);
 
-  const back = <Link className="back mono" to="/">← Track another</Link>;
+  const back = <Link className="back mono" to="/"><Arrow dir="w" /> Track another</Link>;
 
   if (error) {
     const unreachable = /cannot be reached/i.test(error);
@@ -170,7 +171,7 @@ export default function Suivi() {
               <hr className="tear" />
               <div className="wb-foot">
                 <p className="wb-says" role="alert">{error}</p>
-                <Link className="slot-btn" to="/">Track another <span aria-hidden="true">↗</span></Link>
+                <Link className="slot-btn" to="/">Track another <span aria-hidden="true"><Arrow dir="ne" /></span></Link>
               </div>
             </Ticket>
           </Dropped>

@@ -1,3 +1,4 @@
+import Arrow from "../components/Arrow";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { Navigate, useNavigate } from "react-router-dom";
@@ -78,7 +79,7 @@ export default function Login() {
               <div className="lp-error"><ErrorText>{error}</ErrorText></div>
               <div className="lp-foot">
                 <span className="ink-mono">Signature</span>
-                <button className="slot-btn" disabled={busy}>{busy ? "Checking" : "Sign in"} <span aria-hidden="true">↗</span></button>
+                <button className="slot-btn" disabled={busy}>{busy ? "Checking" : "Sign in"} <span aria-hidden="true"><Arrow dir="ne" /></span></button>
               </div>
               {error && <div className="refused" aria-hidden="true"><Stamp key={refused} big now rotate={-12} tone="red">Refused</Stamp></div>}
             </form>

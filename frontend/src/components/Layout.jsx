@@ -6,6 +6,7 @@ import Lenis from "lenis";
 import { useAuth } from "../auth";
 import { reduced } from "./motion";
 import ChatWidget from "./ChatWidget";
+import Arrow from "./Arrow";
 import { Barcode } from "./paper";
 import BrandMark from "./public/BrandMark";
 import BoxFlap from "./public/BoxFlap";
@@ -83,7 +84,7 @@ export default function Layout() {
           <div className="foot-strip" aria-hidden="true"><Barcode value="TELOS-2026-DELIVERIES" label={false} /></div>
           <div className="foot-row mono">
             <span>© 2026 Telos, delivery office</span>
-            <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Back to top ↑</a>
+            <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Back to top <Arrow dir="n" /></a>
           </div>
         </div>
       </footer>

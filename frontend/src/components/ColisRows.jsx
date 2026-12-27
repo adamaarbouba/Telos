@@ -1,3 +1,4 @@
+import Arrow from "./Arrow";
 import { useLayoutEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
@@ -42,7 +43,7 @@ export default function ColisRows({ items, actions, extra, overlay, empty }) {
                 <span>{day(c.date_creation)}</span>
               </div>
               <div className="slip-actions">
-                <Link className="pbtn" to={`/suivi/${c.numero_suivi}`}>Track <span aria-hidden="true">↗</span></Link>
+                <Link className="pbtn" to={`/suivi/${c.numero_suivi}`}>Track <span aria-hidden="true"><Arrow dir="ne" /></span></Link>
                 {actions?.(c)}
               </div>
             </div>

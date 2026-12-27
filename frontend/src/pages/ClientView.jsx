@@ -1,3 +1,4 @@
+import Arrow from "../components/Arrow";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api";
@@ -59,7 +60,7 @@ export default function ClientView({ user }) {
                   <p className="ink-serif reg-no">{sent.numero_suivi}</p>
                   <p className="ink-script">thank you, it is on the desk.</p>
                   <div className="reg-actions">
-                    <Link className="pbtn solid" to={`/suivi/${sent.numero_suivi}`}>Track it <span aria-hidden="true">↗</span></Link>
+                    <Link className="pbtn solid" to={`/suivi/${sent.numero_suivi}`}>Track it <span aria-hidden="true"><Arrow dir="ne" /></span></Link>
                     <button type="button" className="pbtn" onClick={() => { setOpen(true); setSent(null); }}>Send another</button>
                   </div>
                 </div>

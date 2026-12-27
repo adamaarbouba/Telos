@@ -1,3 +1,4 @@
+import Arrow from "../components/Arrow";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import gsap from "gsap";
@@ -110,7 +111,7 @@ export default function Home() {
                   {odd ? "Unusual format, we will still look." : "Format SL-2026-000001"}
                 </p>
                 <button className="slot-btn" disabled={scanning}>
-                  {scanning ? "Scanning" : "Track"} <span aria-hidden="true">↗</span>
+                  {scanning ? "Scanning" : "Track"} <span aria-hidden="true"><Arrow dir="ne" /></span>
                 </button>
               </div>
             </form>
@@ -149,7 +150,7 @@ export default function Home() {
 
       <Reveal>
         <p className="signin-line">
-          <Link to="/login" className="script">Are you a livreur, a client or a manager? Sign in →</Link>
+          <Link to="/login" className="script">Are you a livreur, a client or a manager? Sign in <Arrow hand /></Link>
         </p>
       </Reveal>
     </>

@@ -29,3 +29,11 @@ h1.title { letter-spacing: 0.035em; }
 .ticket .ink-script, .margin-note { font-family: var(--script); }
 :root { --ink-soft: #4a321a; }
 h2 { font-weight: 800; letter-spacing: 0.05em; }
+
+/* the drawn arrow: same weight as the text next to it, same colour, nudges on hover */
+.arrow-ico { width: 1.05em; height: 1.05em; vertical-align: -0.16em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
+a:hover > .arrow-ico, button:hover .arrow-ico, a:hover .arrow-ico { transform: translateX(3px); }
+.pbtn:hover .arrow-ico, .slot-btn:hover .arrow-ico, .pill:hover .arrow-ico { transform: translate(2px, -2px); }
+.back:hover .arrow-ico { transform: translateX(-3px); }
+.arrow-ico.hand { width: 1.7em; height: 1.2em; stroke-width: 2.8; vertical-align: -0.2em; margin-left: 0.15em; }
+.signin-line a:hover .arrow-ico.hand { transform: translateX(6px); }
