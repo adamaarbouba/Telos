@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { api } from "../api";
 import { Empty, Ghosts, PaperField, useTearNotch } from "../components/dash/kit";
+import { useConfirm } from "../components/dash/Confirm";
 import { Unfold, foldAway, tearOff, useListMotion } from "../components/dash/fx";
 import { Ticket } from "../components/paper";
 import { Button, ErrorText, Pager, useAction } from "../components/ui";
@@ -13,6 +14,7 @@ export default function Resource({ path, noun, title, sub, fields, canDelete = t
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({});
   const { error, busy, run } = useAction();
+  const [ask, confirmNode] = useConfirm();
   const slip = useTearNotch();
   const slipBox = useRef(null);
   const ledger = useRef(null);
@@ -31,8 +33,9 @@ export default function Resource({ path, noun, title, sub, fields, canDelete = t
     if (done) { setForm({}); setOpen(false); setPage(1); list.reload(); }
   }
 
-  const remove = (row) => {
-    if (!window.confirm(`Delete this ${noun}?`)) return;
+  const remove = async (row) => {
+    const sure = await ask({ title: `Delete this ${noun}?`, text: `${title(row)} will be removed from the ledger. This cannot be undone.`, yes: "Delete", no: "Keep it" });
+    if (!sure) return;
     run(async () => {
       await api(`${path}/${row.id}`, { method: "DELETE" });
       await tearOff(ledger.current?.querySelector(`[data-rid="${row.id}"]`));
@@ -42,6 +45,7 @@ export default function Resource({ path, noun, title, sub, fields, canDelete = t
 
   return (
     <section>
+      {confirmNode}
       <Button solid arrow onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Close" : `Add a ${noun}`}</Button>
       {open && (
         <Unfold innerRef={slipBox}>

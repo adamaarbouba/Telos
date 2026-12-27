@@ -233,3 +233,18 @@
   .pbtn:active:not(:disabled), .ledger-tab:active, .chip-btn:active { transform: none; }
   .ghosts { opacity: 1; }
 }
+
+/* ---------- confirm slip (replaces the browser's confirm box) ---------- */
+.confirm-scrim { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; padding: 1.2rem; background: rgba(5, 9, 18, 0.72); animation: confirm-fade 0.18s ease-out both; }
+.confirm-slip { width: min(26rem, 100%); padding: 1.7rem 1.7rem 1.3rem; transform-origin: 50% 0; animation: confirm-drop 0.42s cubic-bezier(0.2, 1.3, 0.35, 1) both; }
+.confirm-mark { position: absolute; top: 1rem; right: 1.1rem; }
+.confirm-slip h3 { margin: 0 6.2rem 0.5rem 0; font-family: var(--serif); font-weight: 800; text-transform: uppercase; font-size: 1.7rem; line-height: 1; letter-spacing: 0.02em; }
+.confirm-slip p { margin: 0; color: var(--ink-soft); font-family: var(--type); font-size: 0.92rem; line-height: 1.5; overflow-wrap: anywhere; }
+.confirm-slip .tear { margin: 1.3rem -1.7rem 1.1rem; }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 0.7rem; }
+.confirm-actions .pbtn { padding: 0.55rem 1rem; }
+.pbtn.danger-solid { background: var(--stamp-red); border-color: var(--stamp-red); color: var(--paper); }
+.pbtn.danger-solid:hover { background: #8e1d13; border-color: #8e1d13; }
+@keyframes confirm-fade { from { opacity: 0; } }
+@keyframes confirm-drop { from { opacity: 0; transform: translateY(-26px) rotate(-3deg) scale(0.96); } }
+@media (prefers-reduced-motion: reduce) { .confirm-scrim, .confirm-slip { animation: none; } }
