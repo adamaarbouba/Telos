@@ -133,6 +133,8 @@
 .fleck { position: absolute; border-radius: 50%; background: var(--stamp-red); margin: -2px 0 0 -2px; }
 .fleck.green { background: var(--stamp-green); } .fleck.blue { background: var(--stamp-blue); }
 .transcript { overflow-x: clip; }
+.transcript::-webkit-scrollbar { width: 8px; }
+.transcript::-webkit-scrollbar-thumb { background: var(--kraft-dark); border-radius: 8px; }
 @keyframes ghost-in { to { opacity: 1; } }
 .empty-desk { text-align: center; border: 1px dashed var(--line); border-radius: 6px; padding: 2.6rem 1.2rem; display: flex; flex-direction: column; align-items: center; gap: 0.2rem; }
 .empty-desk .stamp { margin-bottom: 0.8rem; }
@@ -188,12 +190,13 @@
 .reg-bar { width: 9rem; }
 
 /* ---------- chatbot transcript ---------- */
-.transcript { display: flex; flex-direction: column; gap: 2.2rem; margin-top: 0.4rem; }
+/* its own scroll area: the list scrolls inside the panel, the page stays put */
+.transcript { display: flex; flex-direction: column; gap: 2.2rem; margin-top: 0.4rem; max-height: min(66vh, 680px); overflow-y: auto; overscroll-behavior: contain; padding: 0.4rem 0.9rem 0.4rem 0.2rem; scrollbar-width: thin; scrollbar-color: var(--kraft-dark) transparent; border-block: 1px solid var(--line); }
 .exchange { display: flex; flex-direction: column; gap: 0.7rem; }
 .exchange-meta { display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; font-size: 0.64rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
 .exchange-meta a { color: var(--accent); }
 .exchange-meta a:hover { text-decoration: underline; }
-.bubble-q { align-self: flex-end; max-width: min(34rem, 88%); margin: 0; padding: 0.7rem 1.1rem; background: var(--accent-soft); border: 1px solid rgba(255, 98, 68, 0.28); border-radius: 18px 18px 4px 18px; overflow-wrap: anywhere; }
+.bubble-q { align-self: flex-end; max-width: min(34rem, 88%); margin: 0; padding: 0.7rem 1.1rem; background: var(--accent-soft); border: 1px solid rgba(217, 178, 106, 0.32); border-radius: 18px 18px 4px 18px; overflow-wrap: anywhere; }
 .bubble-a { align-self: flex-start; max-width: min(40rem, 92%); color: var(--ink); padding: 0.7rem 1.1rem 0.8rem; border-radius: 4px 18px 18px 18px; background: var(--grain), linear-gradient(180deg, var(--paper), var(--paper-2)); background-blend-mode: multiply, normal; box-shadow: 0 10px 14px -10px rgba(0, 0, 0, 0.8); }
 .bubble-a .ink-mono { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-soft); }
 .bubble-a p { margin: 0.2rem 0 0; line-height: 1.5; overflow-wrap: anywhere; }

@@ -196,7 +196,7 @@ export function useBubbles(ref, sig) {
       gsap.set(q, { opacity: 0, y: 18 });
       gsap.set(a, { opacity: 0, x: -46, rotation: -1.6, transformOrigin: "0% 100%" });
       ScrollTrigger.batch([...root.querySelectorAll(".bubble-q, .bubble-a")], {
-        start: "top 94%", once: true, interval: 0.12,
+        scroller: root, start: "top 96%", once: true, interval: 0.12,
         onEnter: (b) => gsap.to(b, { opacity: 1, x: 0, y: 0, rotation: 0, duration: 0.6, ease: "back.out(1.5)", stagger: 0.16, overwrite: true, clearProps: "transform,opacity" }),
       });
     }, root);
