@@ -1,10 +1,15 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import gsap from "gsap";
-import { Reveal, SplitTitle, reduced } from "../components/motion";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Reveal, reduced } from "../components/motion";
 import { Stamp, Ticket } from "../components/paper";
 import useTear from "../components/public/useTear";
 import LiveBarcode from "../components/public/LiveBarcode";
+import Dropped from "../components/public/Dropped";
+import PublicTitle from "../components/public/PublicTitle";
+import Rise from "../components/public/Rise";
+import SlipTilt from "../components/public/SlipTilt";
 
 const FORMAT = /^SL-\d{4}-\d{6}$/i;
 
@@ -23,7 +28,33 @@ export default function Home() {
   const input = useRef(null);
   const slot = useRef(null);
   const scan = useRef(null);
+  const slips = useRef(null);
   useTear(slot);
+
+  // the five route slips are tossed onto the desk one after another, then each stamp is inked
+  useLayoutEffect(() => {
+    if (reduced() || !slips.current) return;
+    const ctx = gsap.context(() => {
+      const items = gsap.utils.toArray(".slip-toss");
+      const stamps = items.map((el) => el.querySelector(".stamp"));
+      gsap.set(items, { opacity: 0 });
+      gsap.set(stamps, { opacity: 0 });
+      ScrollTrigger.create({
+        trigger: slips.current, start: "top 82%", once: true,
+        onEnter: () => {
+          const tl = gsap.timeline();
+          items.forEach((el, i) => {
+            const side = i % 2 ? 1 : -1;
+            const at = i * 0.22;
+            tl.fromTo(el, { x: side * 220, y: -40, rotate: side * 22, opacity: 0 }, { x: 0, y: 0, rotate: 0, opacity: 1, duration: 0.7, ease: "back.out(1.5)" }, at)
+              .fromTo(stamps[i], { scale: 2.4, opacity: 0 }, { scale: 1, opacity: 0.9, duration: 0.2, ease: "power4.in" }, at + 0.55)
+              .fromTo(el, { y: 0 }, { y: 4, duration: 0.05, yoyo: true, repeat: 1, ease: "power1.out" }, at + 0.7);
+          });
+        },
+      });
+    }, slips);
+    return () => ctx.revert();
+  }, []);
 
   const clean = numero.trim();
   const odd = clean.length > 0 && !FORMAT.test(clean);
@@ -54,13 +85,13 @@ export default function Home() {
     <>
       <header className="head">
         <div className="meta mono"><span className="accent">Telos deliveries</span></div>
-        <SplitTitle text="Where is my" script="parcel?" />
-        <Reveal delay={0.3}><p className="lead">Type the tracking number from your slip. No account needed.</p></Reveal>
+        <PublicTitle text="Where is my" script="parcel?" delay={0.85} />
+        <Rise delay={1.5}><p className="lead">Type the tracking number from your slip. No account needed.</p></Rise>
       </header>
 
-      <Reveal delay={0.2}>
-        <div className="slot-wrap">
-          <Ticket tape className="waybill-slot">
+      <div className="slot-wrap">
+        <Dropped tape>
+          <Ticket className="waybill-slot">
             <form onSubmit={track} noValidate>
               <div className="slot-main" ref={slot}>
                 <div className="slot-top">
@@ -84,8 +115,8 @@ export default function Home() {
               </div>
             </form>
           </Ticket>
-        </div>
-      </Reveal>
+        </Dropped>
+      </div>
 
       <section className="journey" aria-labelledby="journey-title">
         <Reveal>
@@ -94,14 +125,16 @@ export default function Home() {
             <h2 id="journey-title">How a parcel <span className="script">travels</span></h2>
           </div>
         </Reveal>
-        <ol className="pt-slips">
+        <ol className="pt-slips" ref={slips}>
           {JOURNEY.map((s, i) => (
             <li key={s.status}>
-              <Ticket plain className="pt-slip">
-                <span className="ink-mono slip-n">No. 0{i + 1}</span>
-                <div className="slip-stamp"><Stamp thump small tone={s.tone} rotate={s.rot}>{s.status.replace("_", " ")}</Stamp></div>
-                <p className="slip-text">{s.text}</p>
-              </Ticket>
+              <SlipTilt>
+                <Ticket plain className="pt-slip">
+                  <span className="ink-mono slip-n">No. 0{i + 1}</span>
+                  <div className="slip-stamp"><Stamp small tone={s.tone} rotate={s.rot}>{s.status.replace("_", " ")}</Stamp></div>
+                  <p className="slip-text">{s.text}</p>
+                </Ticket>
+              </SlipTilt>
             </li>
           ))}
         </ol>

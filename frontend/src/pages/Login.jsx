@@ -1,7 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import gsap from "gsap";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
-import { Reveal, SplitTitle } from "../components/motion";
+import { reduced } from "../components/motion";
+import Dropped from "../components/public/Dropped";
+import PublicTitle from "../components/public/PublicTitle";
+import Rise from "../components/public/Rise";
 import { Stamp, Ticket } from "../components/paper";
 import useTear from "../components/public/useTear";
 import { ErrorText, useAction } from "../components/ui";
@@ -16,30 +20,46 @@ export default function Login() {
   const prev = useRef("");
   const top = useRef(null);
   useTear(top, [!!user]);
+  const group = useRef(null);
+  const leaving = useRef(false);
+
+  // wrong password: the paper shakes sideways, damped, while the REFUSED stamp thumps
+  useLayoutEffect(() => {
+    if (!refused || reduced() || !group.current) return;
+    const g = gsap.timeline();
+    [-20, 16, -11, 7, -4, 2, 0].forEach((x, i) => g.to(group.current, { x, rotate: x * 0.12, duration: 0.07 + i * 0.012, ease: "sine.inOut" }));
+    return () => { g.kill(); gsap.set(group.current, { x: 0, rotate: 0 }); };
+  }, [refused]);
 
   // a fresh error means a fresh REFUSED stamp (key restarts its slam)
   useEffect(() => { if (error && error !== prev.current) setRefused((n) => n + 1); prev.current = error; }, [error]);
 
-  if (user) return <Navigate to="/app" replace />;
+  if (user && !leaving.current) return <Navigate to="/app" replace />;
 
   async function submit(e) {
     e.preventDefault();
     setError("");
     prev.current = "";
+    leaving.current = true; // keep the form on screen while the paper folds away
     const done = await run(async () => { await login(email, password); return true; });
-    if (done) navigate("/app");
+    if (!done) { leaving.current = false; return; }
+    if (reduced() || !group.current) { navigate("/app"); return; }
+    gsap.set(group.current, { transformPerspective: 900, transformOrigin: "50% 0%" });
+    gsap.timeline({ onComplete: () => navigate("/app") })
+      .to(group.current, { y: 8, scaleY: 0.985, duration: 0.12, ease: "power1.out" })
+      .to(group.current, { rotationX: -105, y: -50, opacity: 0, duration: 0.55, ease: "power2.in" });
   }
 
   return (
     <>
       <header className="head">
         <div className="meta mono"><span className="accent">Staff counter</span></div>
-        <SplitTitle text="Welcome" script="back." />
-        <Reveal delay={0.3}><p className="lead">Sign in with the account a gestionnaire created for you.</p></Reveal>
+        <PublicTitle text="Welcome" script="back." delay={0.85} />
+        <Rise delay={1.4}><p className="lead">Sign in with the account a gestionnaire created for you.</p></Rise>
       </header>
-      <Reveal delay={0.2}>
-        <div className="slot-wrap">
-          <Ticket tape className="login-paper">
+      <div className="slot-wrap">
+        <Dropped tape groupRef={group}>
+          <Ticket className="login-paper">
             <form onSubmit={submit}>
               <div className="lp-top" ref={top}>
                 <span className="ink-mono">Counter form</span>
@@ -63,8 +83,8 @@ export default function Login() {
               {error && <div className="refused" aria-hidden="true"><Stamp key={refused} big now rotate={-12} tone="red">Refused</Stamp></div>}
             </form>
           </Ticket>
-        </div>
-      </Reveal>
+        </Dropped>
+      </div>
     </>
   );
 }

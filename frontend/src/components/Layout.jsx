@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -8,6 +8,10 @@ import { reduced } from "./motion";
 import ChatWidget from "./ChatWidget";
 import { Barcode } from "./paper";
 import BrandMark from "./public/BrandMark";
+import BoxFlap from "./public/BoxFlap";
+import HazardTape from "./public/HazardTape";
+import Drifters from "./public/Drifters";
+
 
 export default function Layout() {
   const { user, logout } = useAuth();
@@ -40,8 +44,20 @@ export default function Layout() {
 
   useEffect(() => window.scrollTo(0, 0), [pathname]);
 
+  // app pages (not mine) rise a little under the peeling flap; the public pages choreograph themselves
+  const main = useRef(null);
+  useLayoutEffect(() => {
+    if (reduced() || !pathname.startsWith("/app")) return;
+    const g = gsap.fromTo(main.current, { y: 36 }, { y: 0, duration: 0.9, delay: 0.3, ease: "power3.out", clearProps: "transform" });
+    return () => g.kill();
+  }, [pathname]);
+
+  const publicSide = pathname === "/" || pathname.startsWith("/suivi");
+
   return (
     <>
+      <BoxFlap pathname={pathname} />
+      {publicSide || pathname === "/login" ? <Drifters key={pathname} /> : null}
       <div className="site-header" ref={header}>
         <div className="shell">
           <Link to="/" className="brand" aria-label="Telos, home"><BrandMark /><span>Telos</span></Link>
@@ -58,9 +74,10 @@ export default function Layout() {
           </nav>
         </div>
       </div>
-      <main className="page shell" key={pathname}>
+      <main className="page shell" key={pathname} ref={main}>
         <Outlet />
       </main>
+      {publicSide && <HazardTape />}
       <footer className="site-footer">
         <div className="shell">
           <div className="foot-strip" aria-hidden="true"><Barcode value="TELOS-2026-DELIVERIES" label={false} /></div>
