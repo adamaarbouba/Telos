@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api";
 import ColisRows from "../components/ColisRows";
 import { Chips, Desk, Empty, Ghosts, PaperField, useTearNotch } from "../components/dash/kit";
-import { Reveal } from "../components/motion";
+import { Unfold, foldAway } from "../components/dash/fx";
 import { Barcode, Stamp, Ticket } from "../components/paper";
 import { Button, ErrorText, Pager, useAction } from "../components/ui";
 import { useList } from "../hooks";
@@ -24,6 +24,7 @@ export default function ClientView({ user }) {
   const { error, busy, run } = useAction();
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
   const way = useTearNotch();
+  const wbBox = useRef(null);
 
   const loadTallies = async () => {
     const n = (e) => api(`/clients/${user.id_client_expediteur}/colis?etat=${e}&size=1`).then((r) => r.total);
@@ -40,7 +41,7 @@ export default function ClientView({ user }) {
         body: { description: form.description, poids: form.poids, ville_destination: form.ville_destination, priorite: form.priorite, id_zone: Number(form.id_zone), id_destinataire: dest.id },
       });
     });
-    if (created) { setForm(EMPTY); setSent(created); setOpen(false); setPage(1); setTick((t) => t + 1); list.reload(); }
+    if (created) { await foldAway(wbBox.current); setForm(EMPTY); setSent(created); setOpen(false); setPage(1); setTick((t) => t + 1); list.reload(); }
   }
 
   return (
@@ -50,7 +51,7 @@ export default function ClientView({ user }) {
         <Button solid arrow aria-expanded={open} onClick={() => { setOpen(!open); setSent(null); }}>{open ? "Close the waybill" : "Send a parcel"}</Button>
 
         {sent && (
-          <div style={{ marginTop: "2rem" }} role="status">
+          <Unfold style={{ marginTop: "2rem" }} role="status" from={0.3}>
             <Ticket className="registered" plain>
               <div className="reg-grid">
                 <div>
@@ -63,15 +64,16 @@ export default function ClientView({ user }) {
                   </div>
                 </div>
                 <div className="reg-side">
-                  <Stamp big now thump rotate={-8}>Registered</Stamp>
+                  <LateStamp>Registered</LateStamp>
                   <div className="reg-bar"><Barcode value={sent.numero_suivi} label={false} /></div>
                 </div>
               </div>
             </Ticket>
-          </div>
+          </Unfold>
         )}
 
         {open && (
+          <Unfold innerRef={wbBox}>
           <Ticket tape className="waybill" ref={way} style={{ marginTop: "2rem" }}>
             <form onSubmit={send}>
               <div className="wb-head">
@@ -120,6 +122,7 @@ export default function ClientView({ user }) {
               </div>
             </form>
           </Ticket>
+          </Unfold>
         )}
       </section>
 
@@ -131,13 +134,20 @@ export default function ClientView({ user }) {
         <ErrorText>{list.error}</ErrorText>
         {!list.data && !list.error && <Ghosts />}
         {list.data && (
-          <Reveal>
+          <div>
             <ColisRows items={list.data.items}
               empty={<Empty title="No parcels here yet." text={etat ? "Nothing matches this filter. Try All." : "Send your first one above."} />} />
             <Pager page={page} setPage={setPage} pages={list.data.pages} />
-          </Reveal>
+          </div>
         )}
       </section>
     </>
   );
+}
+
+/** The REGISTERED stamp waits for the slip to unfold, then slams. */
+function LateStamp({ children }) {
+  const [on, setOn] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setOn(true), 320); return () => clearTimeout(t); }, []);
+  return on ? <Stamp big now thump rotate={-8}>{children}</Stamp> : <span className="stamp big" style={{ visibility: "hidden", "--r": "-8deg" }}>{children}</span>;
 }

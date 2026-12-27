@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import { api } from "../api";
 import ColisRows from "../components/ColisRows";
 import { Desk, Empty, Ghosts, sleep } from "../components/dash/kit";
-import { Reveal, reduced } from "../components/motion";
+import { reduced } from "../components/motion";
+import { arrive, collapse, fadeOut, flecks, newStamp, peel, sleepMs, sweep } from "../components/dash/fx";
 import { Stamp, statusTone } from "../components/paper";
 import { ErrorText, Pager, useAction } from "../components/ui";
 import { useList } from "../hooks";
@@ -40,11 +41,24 @@ export default function LivreurView({ user }) {
     run(async () => {
       if (uploadFirst) await api(`${base}/${c.id}/preuve`, { method: "PUT", file: files[c.id] });
       await api(`${base}/${c.id}/statut`, { method: "PATCH", body: { statut: NEXT[c.statut] } });
-      setStamped((s) => ({ ...s, [c.id]: NEXT[c.statut] }));
-      setTick((t) => t + 1);
-      if (!reduced()) await sleep(1100);
+      const next = NEXT[c.statut];
+      const wrap = () => document.querySelector(`[data-colis="${c.id}"]`);
+      await peel(wrap());                                   // old stamp peeled off, strip shakes
+      setStamped((s) => ({ ...s, [c.id]: next }));          // new stamp slams
+      if (!reduced()) {
+        await sleep(230);
+        const w = wrap();
+        flecks(w?.querySelector(".slip"), w?.querySelector(".slip-overlay"), statusTone(next));
+        if (next === "LIVRE") sweep(w?.querySelector(".slip"));
+        await sleep(next === "LIVRE" ? 750 : 650);
+        await fadeOut(w?.querySelector(".slip-overlay"), 0.2);
+        if (next === "LIVRE") await collapse(w);
+      }
       await list.reload();
+      await sleepMs(40);
       setStamped((s) => { const n = { ...s }; delete n[c.id]; return n; });
+      if (next === "LIVRE") await arrive(wrap()); else newStamp(wrap());
+      setTick((t) => t + 1);
     });
 
   function actions(c) {
@@ -79,13 +93,13 @@ export default function LivreurView({ user }) {
         <ErrorText>{error || list.error}</ErrorText>
         {!list.data && !list.error && <Ghosts />}
         {items && (
-          <Reveal>
+          <div>
             <div style={{ marginTop: "1.4rem" }}>
               <ColisRows items={items} actions={actions} overlay={overlay}
                 empty={<Empty title="Nothing on your route." text="No parcel is waiting for you. Enjoy the quiet." stamp="Clear" />} />
             </div>
             <Pager page={page} setPage={setPage} pages={list.data.pages} />
-          </Reveal>
+          </div>
         )}
       </section>
     </>

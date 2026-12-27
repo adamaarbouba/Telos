@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { markMount } from "../components/dash/fx";
 import { useAuth } from "../auth";
 import { PageHead } from "../components/ui";
 import ClientView from "./ClientView";
@@ -12,6 +14,7 @@ const ROLES = {
 
 export default function Dashboard() {
   const { user } = useAuth();
+  useState(markMount);
   const { title, script, text, View } = ROLES[user.role];
   return (
     <>

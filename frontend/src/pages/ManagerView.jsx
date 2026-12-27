@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import gsap from "gsap";
 import { Link } from "react-router-dom";
 import { api } from "../api";
 import ColisRows from "../components/ColisRows";
-import { Reveal } from "../components/motion";
+import { reduced } from "../components/motion";
 import { Stamp, statusTone } from "../components/paper";
+import { pulse, sleepMs, useBubbles } from "../components/dash/fx";
 import { Chips, Desk, Empty, Ghosts, LedgerTabs } from "../components/dash/kit";
 import { ErrorText, Pager, useAction } from "../components/ui";
 import { useList } from "../hooks";
@@ -26,17 +28,30 @@ const TABS = ["Parcels", "Couriers", "Clients", "Zones", "Accounts", "Chatbot"];
 
 export default function ManagerView() {
   const [tab, setTab] = useState("Parcels");
+  const sheet = useRef(null);
+  const prev = useRef(0);
+  useLayoutEffect(() => {
+    const i = TABS.indexOf(tab);
+    if (i === prev.current) return;
+    const dir = Math.sign(i - prev.current);
+    prev.current = i;
+    if (reduced() || !sheet.current) return;
+    const ctx = gsap.context(() => gsap.fromTo(sheet.current, { x: dir * 48, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, ease: "power3.out", clearProps: "transform,opacity" }));
+    return () => ctx.revert();
+  }, [tab]);
   return (
     <>
       <Desk load={loadTallies} label="Parcel tallies" />
       <LedgerTabs tabs={TABS} value={tab} onChange={setTab} label="Desk sections" />
       <div className="ledger-body" role="tabpanel" aria-labelledby={`tab-${tab}`}>
-        {tab === "Parcels" && <Parcels />}
-        {tab === "Couriers" && <Couriers />}
-        {tab === "Clients" && <Clients />}
-        {tab === "Zones" && <Zones />}
-        {tab === "Accounts" && <Accounts />}
-        {tab === "Chatbot" && <ChatLog />}
+        <div className="sheet" ref={sheet}>
+          {tab === "Parcels" && <Parcels />}
+          {tab === "Couriers" && <Couriers />}
+          {tab === "Clients" && <Clients />}
+          {tab === "Zones" && <Zones />}
+          {tab === "Accounts" && <Accounts />}
+          {tab === "Chatbot" && <ChatLog />}
+        </div>
       </div>
     </>
   );
@@ -52,13 +67,18 @@ function Parcels() {
   const { error, busy, run } = useAction();
 
   const assign = (c, id) =>
-    run(async () => { await api(`/colis/${c.id}/livreur`, { method: "PUT", body: { id_livreur: Number(id) } }); await list.reload(); });
+    run(async () => {
+      await api(`/colis/${c.id}/livreur`, { method: "PUT", body: { id_livreur: Number(id) } });
+      await list.reload();
+      await sleepMs(30);
+      pulse(document.querySelector(`select[data-colis="${c.id}"]`));
+    });
   const toggleHistory = (c) =>
     run(async () => setHistory({ ...history, [c.id]: history[c.id] ? null : await api(`/colis/${c.id}/historique`) }));
 
   const actions = (c) => (
     <>
-      <select aria-label={`Assign a livreur to ${c.numero_suivi}`} className="pselect" value={c.id_livreur ?? ""} disabled={busy || c.statut === "LIVRE"}
+      <select data-colis={c.id} aria-label={`Assign a livreur to ${c.numero_suivi}`} className="pselect" value={c.id_livreur ?? ""} disabled={busy || c.statut === "LIVRE"}
         onChange={(e) => e.target.value && assign(c, e.target.value)}>
         <option value="">Assign a livreur</option>
         {(livreurs.data?.items ?? []).map((l) => <option key={l.id} value={l.id}>{l.prenom} {l.nom}</option>)}
@@ -97,11 +117,11 @@ function Parcels() {
       <ErrorText>{error || list.error}</ErrorText>
       {!list.data && !list.error && <Ghosts />}
       {list.data && (
-        <Reveal>
+        <div>
           <ColisRows items={list.data.items} actions={actions} extra={extra}
             empty={<Empty title="No parcel matches." text="Try another word or clear the status." stamp="Nothing" />} />
           <Pager page={page} setPage={setPage} pages={list.data.pages} />
-        </Reveal>
+        </div>
       )}
     </section>
   );
@@ -161,6 +181,8 @@ function Accounts() {
 function ChatLog() {
   const [page, setPage] = useState(1);
   const list = useList("/chatbot/echanges", { page, size: 10 });
+  const box = useRef(null);
+  useBubbles(box, list.data ? list.data.items.map((e) => e.id).join() : "");
   return (
     <section>
       <ErrorText>{list.error}</ErrorText>
@@ -168,7 +190,7 @@ function ChatLog() {
       {list.data && (
         <>
           {!list.data.items.length && <Empty title="No question asked yet." text="When someone asks the assistant, the conversation is filed here." stamp="Silent" />}
-          <div className="transcript">
+          <div className="transcript" ref={box}>
             {list.data.items.map((e) => (
               <div className="exchange" key={e.id}>
                 <div className="exchange-meta mono">

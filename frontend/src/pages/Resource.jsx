@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { api } from "../api";
 import { Empty, Ghosts, PaperField, useTearNotch } from "../components/dash/kit";
-import { Reveal } from "../components/motion";
+import { Unfold, foldAway, tearOff, useListMotion } from "../components/dash/fx";
 import { Ticket } from "../components/paper";
 import { Button, ErrorText, Pager, useAction } from "../components/ui";
 import { useList } from "../hooks";
@@ -14,6 +14,9 @@ export default function Resource({ path, noun, title, sub, fields, canDelete = t
   const [form, setForm] = useState({});
   const { error, busy, run } = useAction();
   const slip = useTearNotch();
+  const slipBox = useRef(null);
+  const ledger = useRef(null);
+  useListMotion(ledger, list.data ? list.data.items.map((r) => r.id) : []);
 
   async function add(e) {
     e.preventDefault();
@@ -24,18 +27,24 @@ export default function Resource({ path, noun, title, sub, fields, canDelete = t
       body[f.key] = f.number ? Number(value) : value;
     }
     const done = await run(async () => { await api(path, { method: "POST", body }); return true; });
+    if (done) await foldAway(slipBox.current);
     if (done) { setForm({}); setOpen(false); setPage(1); list.reload(); }
   }
 
   const remove = (row) => {
     if (!window.confirm(`Delete this ${noun}?`)) return;
-    run(async () => { await api(`${path}/${row.id}`, { method: "DELETE" }); await list.reload(); });
+    run(async () => {
+      await api(`${path}/${row.id}`, { method: "DELETE" });
+      await tearOff(ledger.current?.querySelector(`[data-rid="${row.id}"]`));
+      await list.reload();
+    });
   };
 
   return (
     <section>
       <Button solid arrow onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Close" : `Add a ${noun}`}</Button>
       {open && (
+        <Unfold innerRef={slipBox}>
         <Ticket className="add-slip" ref={slip} style={{ marginTop: "1.8rem" }}>
           <form onSubmit={add}>
             <div className="slip-title"><span className="ink-mono">New {noun}</span><span className="ink-script">fill in the blanks</span></div>
@@ -52,16 +61,17 @@ export default function Resource({ path, noun, title, sub, fields, canDelete = t
             </div>
           </form>
         </Ticket>
+        </Unfold>
       )}
       {!open && <ErrorText>{error}</ErrorText>}
       <ErrorText>{list.error}</ErrorText>
       {!list.data && !list.error && <Ghosts n={5} />}
       {list.data && (
-        <Reveal>
+        <div>
           {list.data.items.length ? (
-            <div className="ledger" role="list">
+            <div className="ledger" role="list" ref={ledger}>
               {list.data.items.map((r) => (
-                <div className="lrow" role="listitem" key={r.id}>
+                <div className="lrow" role="listitem" key={r.id} data-rid={r.id}>
                   <span className="lno">#{r.id}</span>
                   <div className="lbody"><div className="lname">{title(r)}</div><div className="lsub">{sub(r)}</div></div>
                   {canDelete && <button type="button" className="pbtn danger" disabled={busy} onClick={() => remove(r)} aria-label={`Delete ${noun} ${title(r)}`}>Delete</button>}
@@ -72,7 +82,7 @@ export default function Resource({ path, noun, title, sub, fields, canDelete = t
             <Empty title={`No ${noun} on file.`} text="The page is blank. Add the first line above." stamp="Blank" />
           )}
           <Pager page={page} setPage={setPage} pages={list.data.pages} />
-        </Reveal>
+        </div>
       )}
     </section>
   );
