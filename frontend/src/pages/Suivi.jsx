@@ -96,7 +96,7 @@ export default function Suivi() {
       <header className="head">{back}</header>
       <Reveal>
         <div className="slot-wrap">
-          <Ticket className="pt-waybill" aria-busy={!colis}>
+          <Ticket tape className="pt-waybill" aria-busy={!colis}>
             <div className="wb-main" ref={paper}>
               <div className="slot-top"><span className="ink-mono">Waybill</span><span className="ink-mono">Telos delivery office</span></div>
               <span className="ink-mono wb-kicker">Tracking number</span>

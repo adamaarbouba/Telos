@@ -72,7 +72,7 @@ export default function ClientView({ user }) {
         )}
 
         {open && (
-          <Ticket className="waybill" ref={way} style={{ marginTop: "2rem" }}>
+          <Ticket tape className="waybill" ref={way} style={{ marginTop: "2rem" }}>
             <form onSubmit={send}>
               <div className="wb-head">
                 <div>

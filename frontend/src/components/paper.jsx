@@ -7,9 +7,9 @@ gsap.registerPlugin(ScrollTrigger);
 
 /** A paper label lying on the desk. `plain` turns off the notches.
  *  Children use .ink-mono, .ink-serif, .ink-script, <hr className="tear"/>. */
-export function Ticket({ children, className = "", plain, as: Tag = "div", style, ...rest }) {
+export function Ticket({ children, className = "", plain, tape, as: Tag = "div", style, ...rest }) {
   return (
-    <div className="ticket-wrap" style={style}>
+    <div className={`ticket-wrap${tape ? " taped" : ""}`} style={style}>
       <Tag className={`ticket paper-noise${plain ? " plain" : ""} ${className}`} {...rest}>{children}</Tag>
     </div>
   );

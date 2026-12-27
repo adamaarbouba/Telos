@@ -39,7 +39,7 @@ export default function Login() {
       </header>
       <Reveal delay={0.2}>
         <div className="slot-wrap">
-          <Ticket className="login-paper">
+          <Ticket tape className="login-paper">
             <form onSubmit={submit}>
               <div className="lp-top" ref={top}>
                 <span className="ink-mono">Counter form</span>

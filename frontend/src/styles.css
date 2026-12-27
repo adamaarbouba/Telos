@@ -1,35 +1,48 @@
 /* ---------- tokens ---------- */
 :root {
   /* the desk: warm near-black. Paper things sit on it. */
-  --bg: #0d0c0b;
+  --bg: #0e0d0c;
   --text: #ece6da;
   --muted: #8f8a80;
   --line: rgba(236, 230, 218, 0.11);
+  --rib: rgba(199, 159, 107, 0.045);      /* desk ridges */
+  --glow-a: rgba(255, 98, 68, 0.13);      /* soft light pools behind the page head */
+  --glow-b: rgba(199, 159, 107, 0.14);
+  --bg-rgb: 14, 13, 12;
   /* the one accent of the whole app: a stamp-ink red */
   --accent: #ff6244;
   --accent-soft: rgba(255, 98, 68, 0.16);
   --amber: #e0a537;
   --danger: #e5766b;
   /* paper and ink, used on tickets, labels and the chat sheet */
-  --paper: #eee6d3;
-  --paper-2: #e3d9c0;
-  --ink: #1b1915;
-  --ink-soft: #6a6355;
-  --stamp-red: #c8321e;
-  --stamp-green: #23764a;
-  --stamp-blue: #26457f;
-  --serif: "Fraunces Variable", Georgia, serif;
+  --paper: #d4ad78;        /* kraft cardboard */
+  --paper-2: #c0955d;
+  --kraft-dark: #8f6a3c;
+  --kraft-light: #dcb883;
+  --ink: #24180c;
+  --ink-soft: #5a4126;
+  --stamp-red: #b3261a;
+  --stamp-green: #1f5d3a;
+  --stamp-blue: #1f3a6e;
+  --serif: "Big Shoulders Stencil Display Variable", "Arial Narrow", Impact, sans-serif; /* stencil, like crate lettering */
   --sans: "Bricolage Grotesque Variable", sans-serif;
   --mono: "DM Mono", monospace;
-  --script: "Courgette", cursive;
+  --script: "Permanent Marker", "Comic Sans MS", cursive; /* marker pen on cardboard */
+  --type: "Special Elite", "Courier New", monospace; /* typewriter, used on paper */
 }
 
 * { box-sizing: border-box; }
-html { background: var(--bg); }
+html {
+  background-color: var(--bg);
+  /* the desk: a faint corrugated-cardboard ridge pattern and a dark vignette at the sides */
+  background-image:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.55), transparent 18%, transparent 82%, rgba(0, 0, 0, 0.55)),
+    repeating-linear-gradient(90deg, var(--rib) 0 3px, rgba(0, 0, 0, 0) 3px 11px);
+}
 body {
   margin: 0;
   color: var(--text);
-  background: var(--bg);
+  background: transparent;
   font-family: var(--sans);
   font-size: 1.05rem;
   line-height: 1.65;
@@ -49,8 +62,8 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(60% 55% at 15% 0%, rgba(255, 98, 68, 0.17), transparent 70%),
-    radial-gradient(45% 45% at 90% 8%, rgba(224, 165, 55, 0.08), transparent 70%);
+    radial-gradient(60% 55% at 15% 0%, var(--glow-a), transparent 70%),
+    radial-gradient(55% 50% at 75% 0%, var(--glow-b), transparent 72%);
 }
 /* faint film grain, a single static layer */
 body::after {
@@ -66,9 +79,9 @@ body::after {
 /* ---------- the four voices ---------- */
 .serif, h1, h2, h3 {
   font-family: var(--serif);
-  font-weight: 380;
-  font-variation-settings: "SOFT" 100, "opsz" 144;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
   margin: 0;
 }
 .mono, .label {
@@ -77,11 +90,11 @@ body::after {
   letter-spacing: 0.15em;
   text-transform: uppercase;
 }
-.script { font-family: var(--script); color: var(--accent); text-transform: none; letter-spacing: 0; }
+.script { font-family: var(--script); font-weight: 400; color: var(--accent); text-transform: none; letter-spacing: 0; }
 .muted { color: var(--muted); }
 .accent { color: var(--accent); }
 
-h1.title { font-size: clamp(3.25rem, 11vw, 9rem); line-height: 0.92; }
+h1.title { font-size: clamp(3.75rem, 13vw, 10.5rem); line-height: 0.86; font-weight: 800; }
 h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1; }
 .lead { max-width: 65ch; color: var(--muted); margin: 1.6rem 0 0; }
 
@@ -97,7 +110,7 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1; }
 
 .site-header {
   position: fixed; inset: 0 0 auto 0; z-index: 20;
-  background: linear-gradient(to bottom, rgba(11, 11, 14, 0.9), rgba(11, 11, 14, 0));
+  background: linear-gradient(to bottom, rgba(var(--bg-rgb), 0.92), rgba(var(--bg-rgb), 0));
 }
 .site-header .shell { display: flex; align-items: center; justify-content: space-between; height: 5rem; }
 .brand { font-family: var(--serif); font-size: 1.6rem; font-variation-settings: "SOFT" 100; }

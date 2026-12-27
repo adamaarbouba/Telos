@@ -1,7 +1,7 @@
 /* Public pages (Home, Tracking, Login, header, footer). Owned by the public-pages task. */
 
 /* ---------- header and footer ---------- */
-.site-header { background: linear-gradient(to bottom, rgba(13, 12, 11, 0.94), rgba(13, 12, 11, 0)); }
+.site-header { background: linear-gradient(to bottom, rgba(var(--bg-rgb), 0.94), rgba(var(--bg-rgb), 0)); }
 .brand { display: inline-flex; align-items: center; gap: 0.6rem; font-size: 1.5rem; }
 .brand-mark { color: var(--accent); transform: rotate(-8deg); transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .brand:hover .brand-mark { transform: rotate(8deg); }

@@ -6,6 +6,7 @@ import Lenis from "lenis";
 import { useAuth } from "../auth";
 import { reduced } from "./motion";
 import ChatWidget from "./ChatWidget";
+import ThemePicker from "./ThemePicker";
 import { Barcode } from "./paper";
 import BrandMark from "./public/BrandMark";
 
@@ -71,6 +72,7 @@ export default function Layout() {
         </div>
       </footer>
       <ChatWidget />
+      {import.meta.env.DEV && <ThemePicker />}
     </>
   );
 }

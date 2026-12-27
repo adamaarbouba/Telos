@@ -60,7 +60,7 @@ export default function Home() {
 
       <Reveal delay={0.2}>
         <div className="slot-wrap">
-          <Ticket className="waybill-slot">
+          <Ticket tape className="waybill-slot">
             <form onSubmit={track} noValidate>
               <div className="slot-main" ref={slot}>
                 <div className="slot-top">
