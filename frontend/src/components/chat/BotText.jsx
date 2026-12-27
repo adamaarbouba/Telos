@@ -47,5 +47,10 @@ export default function BotText({ text, type, onTick, onDone, onNavigate }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [type]);
 
-  return <Linked text={words.slice(0, shown).join("")} onNavigate={onNavigate} />;
+  return (
+    <>
+      <Linked text={words.slice(0, shown).join("")} onNavigate={onNavigate} />
+      {type && shown < words.length && <span className="chat-caret" aria-hidden="true" />}
+    </>
+  );
 }
