@@ -3,15 +3,15 @@
   /* the desk: warm near-black. Paper things sit on it. */
   --bg: #0b1324;
   --text: #f3efe6;
-  --muted: #98a2b8;
+  --muted: #aeb8cc;
   --line: rgba(243, 239, 230, 0.13);
   --rib: rgba(120, 160, 255, 0.055);      /* desk ridges */
-  --glow-a: rgba(255, 122, 61, 0.13);      /* soft light pools behind the page head */
+  --glow-a: rgba(217, 178, 106, 0.09);      /* soft light pools behind the page head */
   --glow-b: rgba(90, 130, 255, 0.2);
   --bg-rgb: 11, 19, 36;
-  /* the one accent of the whole app: a stamp-ink red */
-  --accent: #ff7a3d;
-  --accent-soft: rgba(255, 122, 61, 0.18);
+  /* 60 / 30 / 10: navy desk 60, kraft cardboard 30, this soft brass the last 10. Status stamps stay as muted inks */
+  --accent: #d9b26a;
+  --accent-soft: rgba(217, 178, 106, 0.16);
   --amber: #e0a537;
   --danger: #e5766b;
   /* paper and ink, used on tickets, labels and the chat sheet */

@@ -229,12 +229,12 @@
 .hazard { margin-top: 7rem; padding: 2.2rem 0; overflow: clip; }
 .hz-band {
   position: relative; width: 106%; margin-left: -3%; transform: rotate(-1.3deg);
-  background: var(--accent); color: var(--bg);
+  background: var(--paper); color: var(--bg);
   padding: 20px 0; box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.7);
 }
 .hz-band::before, .hz-band::after {
   content: ""; position: absolute; left: 0; right: 0; height: 16px;
-  background: repeating-linear-gradient(-45deg, var(--accent) 0 14px, var(--bg) 14px 28px);
+  background: repeating-linear-gradient(-45deg, var(--paper) 0 14px, var(--bg) 14px 28px);
 }
 .hz-band::before { top: 0; } .hz-band::after { bottom: 0; }
 .hz-track { display: flex; width: max-content; padding: 6px 0; will-change: transform; }
