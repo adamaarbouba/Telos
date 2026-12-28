@@ -20,6 +20,7 @@ export default function Resource({ path, noun, title, sub, fields, canDelete = t
     e.preventDefault();
     const body = {};
     for (const f of fields) {
+      if (f.when && !f.when(form)) continue;
       const value = form[f.key] ?? "";
       if (value === "" && f.optional) continue;
       body[f.key] = f.number ? Number(value) : value;
@@ -46,7 +47,7 @@ export default function Resource({ path, noun, title, sub, fields, canDelete = t
         <form className="card form-card" onSubmit={add}>
           <h2 className="card-title">New {noun}</h2>
           <div className="ff-grid">
-            {fields.map((f) => (
+            {fields.filter((f) => !f.when || f.when(form)).map((f) => (
               <FormField key={f.key} label={f.label} type={f.type ?? "text"} as={f.select ? "select" : undefined} options={f.select}
                 value={form[f.key] ?? ""} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} required={!f.optional} />
             ))}

@@ -147,6 +147,10 @@ const Zones = () => (
 );
 
 function Accounts() {
+  // an account signs in as ONE existing record: a courier, a client, or neither (manager). Pick it by name, not by number.
+  const couriers = useList("/livreurs", { size: 100 });
+  const clients = useList("/clients", { size: 100 });
+  const opt = (r) => ({ value: r.id, label: `${r.prenom} ${r.nom}` });
   return (
     <Resource
       path="/utilisateurs" noun="account" canDelete
@@ -156,8 +160,8 @@ function Accounts() {
         { key: "email", label: "Email", type: "email" },
         { key: "mot_de_passe", label: "Password (8 characters or more)", type: "password" },
         { key: "role", label: "Role", select: ["GESTIONNAIRE", "LIVREUR", "CLIENT"].map((r) => ({ value: r, label: r })) },
-        { key: "id_livreur", label: "Courier id (for a LIVREUR)", number: true, optional: true },
-        { key: "id_client_expediteur", label: "Client id (for a CLIENT)", number: true, optional: true },
+        { key: "id_livreur", label: "Courier this account belongs to", number: true, when: (f) => f.role === "LIVREUR", select: (couriers.data?.items ?? []).map(opt) },
+        { key: "id_client_expediteur", label: "Client this account belongs to", number: true, when: (f) => f.role === "CLIENT", select: (clients.data?.items ?? []).map(opt) },
       ]}
     />
   );
