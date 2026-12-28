@@ -1,50 +1,25 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Reveal, SplitTitle } from "./motion";
-import { Stamp, statusTone } from "./paper";
 import Arrow from "./Arrow";
 
-export function PageHead({ back, meta, title, script, children }) {
+/** Dashboard page header: small role label and email, a plain title, one line of text. */
+export function PageHead({ meta, title, children }) {
   return (
-    <header className="head">
-      {back && <Link className="back mono" to={back.to}><Arrow dir="w" /> {back.label}</Link>}
-      <div className="meta mono">{meta}</div>
-      <SplitTitle text={title} script={script} />
-      {children && <Reveal delay={0.3}><p className="lead">{children}</p></Reveal>}
+    <header className="dhead">
+      <div className="dhead-meta">{meta}</div>
+      <h1>{title}</h1>
+      {children && <p>{children}</p>}
     </header>
   );
 }
 
 export function Button({ children, solid, small, danger, arrow, className, ...props }) {
-  const classes = ["pill", solid && "solid", small && "small", danger && "danger", className].filter(Boolean).join(" ");
+  const classes = ["btn", solid && "solid", small && "small", danger && "danger", className].filter(Boolean).join(" ");
   return (
     <button className={classes} {...props}>
       {children}
-      {arrow && <span className="arrow"><Arrow dir="ne" /></span>}
+      {arrow && <span aria-hidden="true"><Arrow dir="ne" /></span>}
     </button>
   );
-}
-
-export function Field({ label, as, options, blank = "Choose", children, ...props }) {
-  return (
-    <label className="field">
-      <span className="label">{label}</span>
-      {as === "select" ? (
-        <select {...props}>
-          <option value="">{blank}</option>
-          {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-        </select>
-      ) : (
-        <input {...props} />
-      )}
-      {children}
-    </label>
-  );
-}
-
-/** A parcel status as a small ink stamp on the dark desk. */
-export function Status({ value }) {
-  return <Stamp onDark small rotate={0} tone={statusTone(value)}>{value.replace("_", " ")}</Stamp>;
 }
 
 export const ErrorText = ({ children }) => (children ? <p className="error" role="alert">{children}</p> : null);
@@ -70,7 +45,7 @@ export function useAction() {
 export function Pager({ page, setPage, pages }) {
   if (pages <= 1) return null;
   return (
-    <div className="pager mono">
+    <div className="pager">
       <Button small disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
       <span>{page} / {pages}</span>
       <Button small disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</Button>
