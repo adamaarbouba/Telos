@@ -1,79 +1,62 @@
 /* ---------- tokens ---------- */
+/* Clean logistics look. Navy is the base (60), cards and surfaces the second layer (30), brass the accent (10).
+   Old "paper" names are kept as aliases so older rules still resolve, but they now mean dark surfaces. */
 :root {
-  /* the desk: warm near-black. Paper things sit on it. */
-  --bg: #0b1324;
-  --text: #f3efe6;
-  --muted: #aeb8cc;
-  --line: rgba(243, 239, 230, 0.13);
-  --rib: rgba(120, 160, 255, 0.055);      /* desk ridges */
-  --glow-a: rgba(217, 178, 106, 0.09);      /* soft light pools behind the page head */
-  --glow-b: rgba(90, 130, 255, 0.2);
-  --bg-rgb: 11, 19, 36;
-  /* 60 / 30 / 10: navy desk 60, kraft cardboard 30, this soft brass the last 10. Status stamps stay as muted inks */
+  --bg: #0a1020;
+  --bg-rgb: 10, 16, 32;
+  --surface: #111a2e;
+  --surface-2: #16213a;
+  --surface-3: #1c2948;
+  --text: #eef1f7;
+  --muted: #9aa6bd;
+  --line: rgba(238, 241, 247, 0.09);
+  --line-strong: rgba(238, 241, 247, 0.18);
   --accent: #d9b26a;
-  --accent-soft: rgba(217, 178, 106, 0.16);
-  --amber: #e0a537;
+  --accent-soft: rgba(217, 178, 106, 0.14);
+  --ok: #4cc38a;
+  --info: #7aa2ff;
+  --warn: #e6a54a;
   --danger: #e5766b;
-  /* paper and ink, used on tickets, labels and the chat sheet */
-  --paper: #cfa874;        /* kraft cardboard */
-  --paper-2: #bd9460;
-  --kraft-dark: #8f6a3c;
-  --kraft-light: #dcb883;
-  --ink: #24180c;
-  --ink-soft: #5a4126;
-  --stamp-red: #b3261a;
-  --stamp-green: #1f5d3a;
-  --stamp-blue: #1f3a6e;
-  --serif: "Big Shoulders Stencil Display Variable", "Arial Narrow", Impact, sans-serif; /* stencil, like crate lettering */
-  --sans: "Bricolage Grotesque Variable", sans-serif;
-  --mono: "DM Mono", monospace;
-  --script: "Permanent Marker", "Comic Sans MS", cursive; /* marker pen on cardboard */
-  --type: "Special Elite", "Courier New", monospace; /* typewriter, used on paper */
+  --amber: var(--warn);
+  /* aliases: cards and ink now read light on dark */
+  --paper: var(--surface);
+  --paper-2: var(--surface-2);
+  --kraft-dark: #33466e;
+  --kraft-light: var(--surface-3);
+  --ink: var(--text);
+  --ink-soft: var(--muted);
+  --stamp-red: var(--warn);
+  --stamp-green: var(--ok);
+  --stamp-blue: var(--info);
+  --rib: transparent; --glow-a: rgba(217, 178, 106, 0.07); --glow-b: rgba(90, 130, 255, 0.10);
+  --serif: "Big Shoulders Stencil Display Variable", "Arial Narrow", Impact, sans-serif; /* headlines and big numbers only */
+  --sans: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --mono: "DM Mono", ui-monospace, monospace;
+  --type: var(--sans);
+  --script: var(--sans);
+  --radius: 12px;
 }
 
 * { box-sizing: border-box; }
-html {
-  background-color: var(--bg);
-  /* the desk: a faint corrugated-cardboard ridge pattern and a dark vignette at the sides */
-  background-image:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.55), transparent 18%, transparent 82%, rgba(0, 0, 0, 0.55)),
-    repeating-linear-gradient(90deg, var(--rib) 0 3px, rgba(0, 0, 0, 0) 3px 11px);
-}
+html { background-color: var(--bg); }
 body {
   margin: 0;
   color: var(--text);
   background: transparent;
   font-family: var(--sans);
-  font-size: 1.05rem;
-  line-height: 1.65;
+  font-size: 1rem;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 a { color: inherit; text-decoration: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
-:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 ::selection { background: var(--accent); color: var(--bg); }
 
-/* static colour atmosphere behind the page header, never animated */
+/* one static light pool behind the page head, never animated */
 body::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 90vh;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(60% 55% at 15% 0%, var(--glow-a), transparent 70%),
-    radial-gradient(55% 50% at 75% 0%, var(--glow-b), transparent 72%);
-}
-/* faint film grain, a single static layer */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  pointer-events: none;
-  opacity: 0.045;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 70vh; z-index: -1; pointer-events: none;
+  background: radial-gradient(60% 60% at 20% 0%, var(--glow-b), transparent 70%), radial-gradient(40% 40% at 85% 0%, var(--glow-a), transparent 70%);
 }
 
 /* ---------- the four voices ---------- */
@@ -90,11 +73,11 @@ body::after {
   letter-spacing: 0.15em;
   text-transform: uppercase;
 }
-.script { font-family: var(--script); font-weight: 400; color: var(--accent); text-transform: none; letter-spacing: 0; }
+.script { color: var(--accent); }
 .muted { color: var(--muted); }
 .accent { color: var(--accent); }
 
-h1.title { font-size: clamp(3.75rem, 13vw, 10.5rem); line-height: 0.86; font-weight: 800; }
+h1.title { font-size: clamp(2.6rem, 6.4vw, 5rem); line-height: 0.95; font-weight: 800; }
 h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1; }
 .lead { max-width: 65ch; color: var(--muted); margin: 1.6rem 0 0; }
 
@@ -105,20 +88,20 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1; }
 
 /* ---------- layout ---------- */
 .shell { max-width: 1180px; margin: 0 auto; padding: 0 1.5rem; }
-.page { min-height: 100vh; padding-top: 9rem; animation: fade 0.5s ease both; }
+.page { min-height: 100vh; padding-top: 7.5rem; animation: fade 0.5s ease both; }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 
 .site-header {
   position: fixed; inset: 0 0 auto 0; z-index: 20;
-  background: linear-gradient(to bottom, rgba(var(--bg-rgb), 0.92), rgba(var(--bg-rgb), 0));
+  background: rgba(var(--bg-rgb), 0.86); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
 }
-.site-header .shell { display: flex; align-items: center; justify-content: space-between; height: 5rem; }
+.site-header .shell { display: flex; align-items: center; justify-content: space-between; height: 4.2rem; }
 .brand { font-family: var(--serif); font-size: 1.6rem; font-variation-settings: "SOFT" 100; }
 .nav { display: flex; gap: 1.6rem; align-items: center; }
 .nav a { color: var(--muted); transition: color 0.2s; }
 .nav a:hover, .nav a.active { color: var(--text); }
 
-.site-footer { margin-top: 12rem; border-top: 1px solid var(--line); padding: 2rem 0 3rem; }
+.site-footer { margin-top: 7rem; border-top: 1px solid var(--line); padding: 2rem 0 3rem; }
 .site-footer .shell { display: flex; justify-content: space-between; align-items: center; }
 
 /* ---------- page header block ---------- */

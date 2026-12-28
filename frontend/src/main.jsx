@@ -2,8 +2,6 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import "@fontsource-variable/big-shoulders-stencil-display";
-import "@fontsource/special-elite";
-import "@fontsource/permanent-marker";
 import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource/dm-mono/400.css";
 import "./styles.css";

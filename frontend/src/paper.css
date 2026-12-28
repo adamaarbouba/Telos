@@ -1,84 +1,38 @@
-/* ===== Paper trail: shared building blocks (foundation, do not fork) =====
-   A parcel is a paper label lying on a dark desk. Ink on paper, stamps on top. */
+/* ===== Shared building blocks (foundation: re-theme here, do not fork) =====
+   Class names are kept from the earlier look (.ticket, .stamp, .tear, .ink-*) but now mean:
+   .ticket = a flat card, .stamp = a status chip, .tear = a hairline, .ink-* = text roles on a card. */
 
-/* kraft fibre: noise stretched sideways so it reads as cardboard fibre, plus fine speckle */
-/* kraft board: soft mottling (recycled pulp), sparse dark flecks and pale fibres, fine flute shading */
-:root, .paper-noise {
-  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='m' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.018' numOctaves='3' seed='11' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.36  0 0 0 0 0.22  0 0 0 0 0.08  0 0 0 0.85 -0.3'/></filter><filter id='d' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.2  0 0 0 0 0.12  0 0 0 0 0.04  0 0 0 9 -6.9'/></filter><filter id='p' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.55 0.9' numOctaves='2' seed='21' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 0.93  0 0 0 0 0.78  0 0 0 8 -6.4'/></filter><rect width='100%' height='100%' filter='url(%23m)'/><rect width='100%' height='100%' filter='url(%23d)'/><rect width='100%' height='100%' filter='url(%23p)'/></svg>");
-  --corrugation: repeating-linear-gradient(90deg, rgba(60, 34, 8, 0.10) 0, rgba(60, 34, 8, 0) 2.5px, rgba(255, 236, 196, 0.10) 4px, rgba(60, 34, 8, 0.10) 6px);
-}
-
-/* Wrapper gives the soft shadow (a mask would clip a normal box-shadow) */
-.ticket-wrap { filter: drop-shadow(0 22px 28px rgba(0, 0, 0, 0.55)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)); }
-
-/* The paper itself: warm sheet, faint fibre grain, round notches cut in both sides */
+.ticket-wrap { position: relative; }
 .ticket {
-  --notch: 11px; --notch-y: 62%;
-  position: relative; color: var(--ink);
-  background:
-    var(--grain),
-    var(--corrugation),
-    radial-gradient(110% 70% at 22% 0%, rgba(255, 232, 186, 0.38), transparent 60%),
-    radial-gradient(90% 60% at 100% 100%, rgba(80, 46, 12, 0.22), transparent 70%),
-    linear-gradient(180deg, var(--paper), var(--paper-2));
-  box-shadow: inset 0 0 0 1px rgba(70, 40, 10, 0.4), inset 0 -16px 22px -14px rgba(70, 40, 10, 0.5), inset 0 14px 20px -16px rgba(255, 236, 190, 0.6);
-  border-radius: 6px;
-  -webkit-mask:
-    radial-gradient(circle var(--notch) at 0 var(--notch-y), transparent 97%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--notch) at 100% var(--notch-y), transparent 97%, #000) right / 51% 100% no-repeat;
-          mask:
-    radial-gradient(circle var(--notch) at 0 var(--notch-y), transparent 97%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--notch) at 100% var(--notch-y), transparent 97%, #000) right / 51% 100% no-repeat;
+  position: relative; color: var(--text);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 14px 32px -20px rgba(0, 0, 0, 0.6);
 }
-.ticket.plain { -webkit-mask: none; mask: none; }
-.ticket .ink-mono { font-family: var(--type); font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-soft); }
-.ticket .ink-serif { font-family: var(--serif); font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; line-height: 0.95; color: var(--ink); }
-.ticket .ink-script { font-family: var(--script); color: var(--stamp-red); }
-.ticket a { color: var(--ink); }
-/* tear line: a dashed rule where the label separates, aligned with the notches */
-.tear { position: relative; border: 0; border-top: 2px dashed rgba(27, 25, 21, 0.26); margin: 0; }
+.ticket.plain { box-shadow: none; }
+.ticket .ink-mono { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.ticket .ink-serif { font-family: var(--serif); font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; line-height: 1; color: var(--text); }
+.ticket .ink-script { font-family: var(--sans); font-size: 0.85rem; color: var(--muted); }
+.ticket a { color: var(--text); }
+.tear { position: relative; border: 0; border-top: 1px solid var(--line); margin: 0; }
 
-/* Ink stamp. Colour comes from --tone. It sits on paper and multiplies into it. */
+/* Status chip. Colour comes from --tone: warn (red), ok (green), info (blue), muted. */
 .stamp {
-  --tone: var(--stamp-red); --r: -6deg;
-  display: inline-block; color: var(--tone);
-  font-family: var(--serif); font-weight: 800; font-size: 0.95rem; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1;
-  padding: 0.5em 0.85em 0.45em; border: 2px solid currentColor; border-radius: 5px;
-  outline: 1px solid currentColor; outline-offset: 2px;
-  transform: rotate(var(--r)); mix-blend-mode: multiply; opacity: 0.88;
-  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='r'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -7 5.2'/></filter><rect width='100%' height='100%' filter='url(%23r)'/></svg>");
-          mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='r'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -7 5.2'/></filter><rect width='100%' height='100%' filter='url(%23r)'/></svg>");
-  white-space: nowrap; user-select: none;
+  --tone: var(--warn); --r: 0deg;
+  display: inline-flex; align-items: center; gap: 0.45em; vertical-align: middle;
+  color: var(--tone); background: color-mix(in srgb, var(--tone) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tone) 38%, transparent); border-radius: 999px;
+  font-family: var(--mono); font-weight: 500; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1;
+  padding: 0.42em 0.85em; white-space: nowrap; user-select: none;
 }
-.stamp.green { --tone: var(--stamp-green); }
-.stamp.blue { --tone: var(--stamp-blue); }
-.stamp.small { font-size: 0.8rem; padding: 0.38em 0.65em 0.34em; border-width: 1.5px; outline: 0; letter-spacing: 0.16em; }
-.stamp.big { font-size: 1.8rem; padding: 0.55em 1em 0.5em; border-width: 3px; }
-/* a stamp used on the dark desk (not on paper): lighter ink, normal blending */
-.stamp.on-dark { mix-blend-mode: normal; --tone: var(--accent); }
-.stamp.on-dark.green { --tone: #5fd69b; } .stamp.on-dark.blue { --tone: #8fb0ff; }
+.stamp::before { content: ""; width: 0.5em; height: 0.5em; border-radius: 50%; background: currentColor; flex: none; }
+.stamp.green { --tone: var(--ok); }
+.stamp.blue { --tone: var(--info); }
+.stamp.muted { --tone: var(--muted); }
+.stamp.small { font-size: 0.64rem; padding: 0.36em 0.7em; }
+.stamp.big { font-size: 0.82rem; padding: 0.55em 1.1em; }
+.stamp.on-dark { /* same look: chips already sit on dark */ }
 
-.barcode { display: block; height: 44px; width: 100%; color: var(--ink); }
-.barcode-num { font-family: var(--type); font-size: 0.62rem; letter-spacing: 0.3em; text-align: center; color: var(--ink-soft); margin-top: 0.3rem; }
+.barcode { display: block; height: 34px; width: 100%; color: var(--kraft-dark); }
+.barcode-num { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.2em; text-align: center; color: var(--muted); margin-top: 0.3rem; }
 
-/* Hand-written marginal note, for human touches (use sparingly, once per ticket) */
-.margin-note { font-family: var(--script); color: var(--stamp-red); transform: rotate(-2deg); display: inline-block; }
-
-@media (prefers-reduced-motion: reduce) { .stamp { transition: none; } }
-
-/* A strip of packing tape across the top edge, for the big labels (prop `tape` on <Ticket>) */
-.ticket-wrap.taped { position: relative; }
-.ticket-wrap.taped::before {
-  content: ""; position: absolute; z-index: 2; top: -12px; left: 50%; width: 104px; height: 28px; margin-left: -52px;
-  transform: rotate(-2.5deg); background: linear-gradient(180deg, rgba(240, 228, 196, 0.72), rgba(222, 206, 168, 0.66));
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-  clip-path: polygon(0 0, 3% 22%, 0 46%, 3% 70%, 0 100%, 100% 100%, 97% 70%, 100% 46%, 97% 22%, 100% 0);
-}
-
-/* the cut edge of the board: you can see the wavy flute between the two liners */
-.ticket:not(.plain)::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 9px; pointer-events: none;
-  background:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'><path d='M0 9 C0 2 3.5 1 7 5 C10.5 9 14 8 14 1 L14 9 Z' fill='%236f4d24' fill-opacity='.55'/><path d='M0 5 C3.5 -1 7 1 7 5 C7 9 10.5 9 14 5' fill='none' stroke='%23fbe7bd' stroke-opacity='.45' stroke-width='.8'/></svg>") repeat-x bottom left / 14px 9px;
-  border-radius: 0 0 6px 6px; opacity: 0.9;
-}
+.margin-note { color: var(--muted); }

@@ -1,39 +1,15 @@
-/* ===== Typography pass, loaded last =====
-   Stencil (--serif) for names, numbers and titles. Typewriter (--type) for what is written on paper.
-   Marker (--script) for pen notes. Body stays Bricolage. */
-
-/* every stencil element: heavy, no old variable-font axes, a little air between letters */
-.brand, .strip dd, .row .name, .step .name, .tally dd, .slip-no, .lname, .wb-number, .lp-title,
-.chat-title, .chat-hello, .slot-input, .ink-serif, .led-when b, .wb-says {
-  font-weight: 700; font-variation-settings: normal; letter-spacing: 0.04em;
+/* ===== Typography, loaded last =====
+   Stencil (--serif) only for headlines and big numbers. Bricolage (--sans) for everything you read.
+   DM Mono (--mono) for tracking numbers, times and small labels. */
+.brand, .tally dd, .ink-serif {
+  font-weight: 700; font-variation-settings: normal; letter-spacing: 0.03em;
 }
 .brand { font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
-.wb-number, .slip-no, .lname, .tally dd, .slot-input, .lp-title { text-transform: uppercase; }
-.wb-says { font-weight: 600; letter-spacing: 0.02em; font-size: 1.5rem; }
-.wb-number { font-weight: 800; letter-spacing: 0.03em; }
-.slot-input { font-weight: 700; letter-spacing: 0.05em; }
-.slot-input::placeholder { color: rgba(36, 24, 12, 0.38); }
-.chat-hello { font-size: 34px; }
-.chat-title { font-size: 26px; letter-spacing: 0.08em; text-transform: uppercase; }
+h1, h2, h3 { letter-spacing: 0.02em; }
+h2 { font-weight: 800; }
+input, textarea, select { font-family: var(--sans); }
 
-/* ledger/search inputs that typed into the stencil face: use the typewriter instead */
-.lf-search input, .pf input { font-family: var(--type); font-weight: 400; letter-spacing: 0.02em; }
-
-/* the big titles: the letters sit in masks, so give them room and stop them touching */
-h1.title { letter-spacing: 0.035em; }
-.letter-mask { padding-inline: 0.03em; }
-
-/* typewriter text on cardboard must be readable: bigger and darker */
-.ticket .ink-mono, .history-slip .ink-mono { font-family: var(--type); font-size: 0.8rem; letter-spacing: 0.1em; color: var(--ink-soft); }
-.route li .ink-mono { font-size: 0.66rem; letter-spacing: 0.06em; color: var(--ink-soft); }
-.ticket .ink-script, .margin-note { font-family: var(--script); }
-:root { --ink-soft: #4a321a; }
-h2 { font-weight: 800; letter-spacing: 0.05em; }
-
-/* the drawn arrow: same weight as the text next to it, same colour, nudges on hover */
-.arrow-ico { width: 1.05em; height: 1.05em; vertical-align: -0.16em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
-a:hover > .arrow-ico, button:hover .arrow-ico, a:hover .arrow-ico { transform: translateX(3px); }
-.pbtn:hover .arrow-ico, .slot-btn:hover .arrow-ico, .pill:hover .arrow-ico { transform: translate(2px, -2px); }
-.back:hover .arrow-ico { transform: translateX(-3px); }
-.arrow-ico.hand { width: 1.7em; height: 1.2em; stroke-width: 2.8; vertical-align: -0.2em; margin-left: 0.15em; }
-.signin-line a:hover .arrow-ico.hand { transform: translateX(6px); }
+/* the drawn arrow: same colour as the text next to it, nudges on hover */
+.arrow-ico { width: 1em; height: 1em; vertical-align: -0.14em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s ease; }
+a:hover .arrow-ico, button:hover .arrow-ico { transform: translateX(2px); }
+.back:hover .arrow-ico { transform: translateX(-2px); }
