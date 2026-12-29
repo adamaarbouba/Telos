@@ -8,6 +8,7 @@ import { reduced } from "./motion";
 import ChatWidget from "./ChatWidget";
 import Arrow from "./Arrow";
 import BrandMark from "./public/BrandMark";
+import ThemeToggle from "./ThemeToggle";
 
 export default function Layout() {
   const { user, logout } = useAuth();
@@ -44,6 +45,7 @@ export default function Layout() {
             ) : (
               <NavLink to="/login" className="nav-cta">Sign in</NavLink>
             )}
+            <ThemeToggle />
           </nav>
         </div>
       </header>

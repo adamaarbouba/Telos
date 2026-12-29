@@ -29,19 +29,19 @@
 .btn:hover:not(:disabled) { background: var(--surface-3); border-color: var(--muted); }
 .btn:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
 .btn.small { padding: 0.38rem 0.7rem; font-size: 0.8rem; border-radius: 7px; }
-.btn.solid { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
-.btn.solid:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 86%, white); border-color: transparent; }
+.btn.solid { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); font-weight: 600; }
+.btn.solid:hover:not(:disabled) { background: var(--accent-fill-hover); border-color: var(--accent-fill-hover); }
 .btn.primary { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, transparent); color: var(--accent); }
 .btn.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 24%, transparent); border-color: var(--accent); }
 .btn.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
 .btn.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 14%, transparent); border-color: var(--danger); }
-.btn.danger-solid { background: var(--danger); border-color: var(--danger); color: #1a0a08; font-weight: 600; }
-.btn.danger-solid:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 85%, white); }
+.btn.danger-solid { background: var(--danger); border-color: var(--danger); color: var(--on-danger); font-weight: 600; }
+.btn.danger-solid:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 85%, var(--text)); }
 .btn:disabled { opacity: 0.4; cursor: default; }
 
 .sel {
   appearance: none; -webkit-appearance: none; cursor: pointer; max-width: 100%;
-  background: var(--surface-2) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' fill='none' stroke='%239aa6bd' stroke-width='1.5'/></svg>") no-repeat right 0.7rem center;
+  background: var(--surface-2) var(--chev-img) no-repeat right 0.7rem center;
   color: var(--text); border: 1px solid var(--line-strong); border-radius: 7px; padding: 0.38rem 1.9rem 0.38rem 0.7rem; font-size: 0.8rem; line-height: 1.2;
   transition: border-color 0.15s;
 }
@@ -104,7 +104,7 @@
 }
 .prow:last-child { border-bottom: 0; }
 .prow:not(.phead):hover { background: var(--surface-2); }
-.phead { background: rgba(255, 255, 255, 0.02); padding-top: 0.55rem; padding-bottom: 0.55rem; font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); animation: none; }
+.phead { background: var(--hover-tint); padding-top: 0.55rem; padding-bottom: 0.55rem; font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); animation: none; }
 .c-no { font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.02em; }
 .c-desc { min-width: 0; overflow-wrap: anywhere; }
 .c-city { color: var(--muted); overflow-wrap: anywhere; }
@@ -198,8 +198,8 @@
 .bubble-a p { margin: 0; }
 
 /* ---------- confirm dialog ---------- */
-.modal-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 1.2rem; background: rgba(4, 8, 18, 0.7); animation: fade 0.18s ease both; }
-.modal { width: min(26rem, 100%); padding: 1.4rem; background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.8); animation: rise 0.22s ease both; }
+.modal-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 1.2rem; background: var(--scrim); animation: fade 0.18s ease both; }
+.modal { width: min(26rem, 100%); padding: 1.4rem; background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: var(--pop-shadow); animation: rise 0.22s ease both; }
 .modal h3 { font-size: 1.4rem; margin: 0 0 0.5rem; }
 .modal p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.4rem; }

@@ -3,7 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0b0b0e" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0a1020" />
+    <script>
+      (function () {
+        var t = "system";
+        try { var v = localStorage.getItem("telos-theme"); if (v === "light" || v === "dark" || v === "system") t = v; } catch (e) {}
+        var light = t === "light" || (t === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches);
+        var r = document.documentElement;
+        r.setAttribute("data-theme", light ? "light" : "dark");
+        r.style.colorScheme = light ? "light" : "dark";
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute("content", light ? "#f5f7fb" : "#0a1020");
+      })();
+    </script>
     <title>Telos, delivery management</title>
   </head>
   <body>

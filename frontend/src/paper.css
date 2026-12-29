@@ -6,7 +6,7 @@
 .ticket {
   position: relative; color: var(--text);
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 14px 32px -20px rgba(0, 0, 0, 0.6);
+  box-shadow: var(--card-shadow);
 }
 .ticket.plain { box-shadow: none; }
 .ticket .ink-mono { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
@@ -36,3 +36,6 @@
 .barcode-num { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.2em; text-align: center; color: var(--muted); margin-top: 0.3rem; }
 
 .margin-note { color: var(--muted); }
+
+/* light theme: chip text gets a little of the ink mixed in so small labels stay above 4.5:1 */
+:root[data-theme="light"] .stamp { color: color-mix(in srgb, var(--tone) 72%, var(--text)); }
