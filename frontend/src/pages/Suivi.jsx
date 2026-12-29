@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api";
-import Arrow from "../components/Arrow";
+import Icon, { Arrow } from "../components/Icon";
 import { Stamp, statusTone } from "../components/paper";
 import { MEANING, ORDER, label } from "../components/public/data";
 
@@ -46,7 +46,7 @@ export default function Suivi() {
           <span className="pub-label">Tracking number</span>
           <h1 className="pub-num-lg">{numero}</h1>
           <h2 className="pub-h3">{unreachable ? "Tracking is unavailable right now" : "Parcel not found"}</h2>
-          <p className="pub-error-msg" role="alert">{error}</p>
+          <p className="pub-error-msg" role="alert"><Icon name="alert" size={16} className="ico-lead" />{error}</p>
           <p className="pub-sub">Check the number on your receipt and try again.</p>
           {back}
         </div>

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import Arrow from "./Arrow";
+import { Arrow } from "./Icon";
 import { Stamp, statusTone } from "./paper";
 import { Empty } from "./dash/kit";
 

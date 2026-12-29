@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { api } from "../api";
+import Icon from "../components/Icon";
 import ColisRows from "../components/ColisRows";
 import { Empty, Skeleton, Tallies } from "../components/dash/kit";
 import { collapse, restore, sleepMs } from "../components/dash/fx";
@@ -59,7 +60,7 @@ export default function LivreurView({ user }) {
         <label className={`attach${files[c.id] ? " has" : ""}`}>
           <input type="file" accept=".pdf,.png,.jpg,.jpeg" aria-label={`Attach the signed proof for ${c.numero_suivi}`}
             onChange={(e) => setFiles({ ...files, [c.id]: e.target.files[0] })} />
-          <span className="clip" aria-hidden="true">+</span>
+          <Icon name="paperclip" size={14} className="clip" />
           <span className="attach-text">{files[c.id] ? files[c.id].name : "Attach signed proof"}</span>
         </label>
         <button type="button" className="btn primary small" disabled={busy || !files[c.id]} onClick={() => advance(c, true)}>Upload proof and deliver</button>

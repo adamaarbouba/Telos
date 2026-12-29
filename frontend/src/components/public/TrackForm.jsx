@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Arrow from "../Arrow";
+import { Arrow } from "../Icon";
 import { FORMAT } from "./data";
 
 /** Tracking number input and Track button. Goes to /suivi/<number>. */

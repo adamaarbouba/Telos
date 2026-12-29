@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import Arrow from "../components/Arrow";
+import { Arrow } from "../components/Icon";
 import { Stamp, statusTone } from "../components/paper";
 import TrackForm from "../components/public/TrackForm";
 import { DispatchPreview, TrackingPreview } from "../components/public/Preview";

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Arrow from "./Arrow";
+import Icon, { Arrow } from "./Icon";
 
 /** Dashboard page header: small role label and email, a plain title, one line of text. */
 export function PageHead({ meta, title, children }) {
@@ -22,7 +22,7 @@ export function Button({ children, solid, small, danger, arrow, className, ...pr
   );
 }
 
-export const ErrorText = ({ children }) => (children ? <p className="error" role="alert">{children}</p> : null);
+export const ErrorText = ({ children }) => (children ? <p className="error" role="alert"><Icon name="alert" size={15} className="ico-lead" />{children}</p> : null);
 
 /** Run an async action and keep its error and loading state. */
 export function useAction() {

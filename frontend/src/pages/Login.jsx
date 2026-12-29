@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
-import Arrow from "../components/Arrow";
+import { Arrow } from "../components/Icon";
 import { ErrorText, useAction } from "../components/ui";
 
 export default function Login() {

@@ -9,7 +9,15 @@ h1, h2, h3 { letter-spacing: 0.02em; }
 h2 { font-weight: 800; }
 input, textarea, select { font-family: var(--sans); }
 
-/* the drawn arrow: same colour as the text next to it, nudges on hover */
-.arrow-ico { width: 1em; height: 1em; vertical-align: -0.14em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s ease; }
-a:hover .arrow-ico, button:hover .arrow-ico { transform: translateX(2px); }
-.back:hover .arrow-ico { transform: translateX(-2px); }
+/* one icon set: currentColor, round joins, sits on the text's middle. Nudges are 2px at most. */
+.ico { flex: none; display: inline-block; vertical-align: -0.15em; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s ease; }
+.pub-link, .foot-links a, .back, .pub-alt a, .pub-btn, .btn { align-items: center; }
+.foot-links a, .back, .pub-alt a { display: inline-flex; gap: 0.4em; }
+.btn .ico, .pub-btn .ico { vertical-align: 0; }
+a:hover > .ico-e, button:hover > .ico-e, a:hover .ico-e, button:hover .ico-e { transform: translateX(2px); }
+a:hover .ico-w, button:hover .ico-w { transform: translateX(-2px); }
+a:hover .ico-n, button:hover .ico-n { transform: translateY(-2px); }
+a:hover .ico-ne, button:hover .ico-ne { transform: translate(1.5px, -1.5px); }
+@media (prefers-reduced-motion: reduce) { .ico { transition: none; } .ico-e, .ico-w, .ico-n, .ico-ne { transform: none !important; } }
+.ico-lead { margin-right: 0.45em; vertical-align: -0.2em; }
+.attach .ico { flex: none; }

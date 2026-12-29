@@ -3,6 +3,7 @@ import { matchPath, useLocation } from "react-router-dom";
 import { api } from "../api";
 import { reduced } from "./motion";
 import BotText, { TRACK } from "./chat/BotText";
+import Ico from "./Icon";
 
 const KEY = "telos-chat";
 const MAX = 500;
@@ -27,19 +28,9 @@ function friendly(message) {
   return message || "Support could not answer. Try again.";
 }
 
-function Icon({ name }) {
-  const paths = {
-    chat: "M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H9l-5 4V5.5z",
-    close: "M6 6l12 12M18 6L6 18",
-    send: "M4 12l16-8-6 16-3-7-7-1z",
-    plus: "M12 5v14M5 12h14",
-    down: "M6 10l6 6 6-6",
-  };
-  return (
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={paths[name]} />
-    </svg>
-  );
+const CHAT_ICON = { plus: "new-chat", down: "arrow-down" };
+function Icon({ name, size = 18 }) {
+  return <Ico name={CHAT_ICON[name] ?? name} size={size} />;
 }
 
 export default function ChatWidget() {
@@ -199,7 +190,7 @@ export default function ChatWidget() {
         aria-controls="chat-panel"
         tabIndex={open ? -1 : 0}
       >
-        <Icon name="chat" />
+        <Icon name="chat" size={20} />
         <span className="chat-launcher-label">Ask Telos</span>
         {unread && <span className="chat-unread" aria-label="New reply" />}
       </button>
@@ -268,7 +259,7 @@ export default function ChatWidget() {
             </div>
             {newBelow && (
               <button type="button" className="chat-jump" onClick={() => { stick.current = true; scrollDown(); }}>
-                <Icon name="down" /> New message
+                <Icon name="down" size={14} /> New message
               </button>
             )}
           </div>
@@ -279,7 +270,7 @@ export default function ChatWidget() {
                 <span className="chat-context-chip">
                   Parcel {context}
                   <button type="button" onClick={() => setDismissed(context)} aria-label={`Remove parcel ${context} from the context`}>
-                    <Icon name="close" />
+                    <Icon name="close" size={12} />
                   </button>
                 </span>
               </div>
