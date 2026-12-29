@@ -62,6 +62,12 @@
 @keyframes chat-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .chat-bubble { max-width: 86%; padding: 9px 13px; border-radius: 14px; font-size: 14px; line-height: 1.5; }
 .chat-bubble p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-md > * + * { margin-top: 0.55em; }
+.chat-md ul, .chat-md ol { margin: 0; padding-left: 1.25em; }
+.chat-md li { margin: 0.15em 0; overflow-wrap: anywhere; }
+.chat-md li::marker { color: var(--muted); }
+.chat-md strong { font-weight: 650; }
+.chat-md code { font-family: var(--mono); font-size: 0.86em; padding: 0.05em 0.35em; border-radius: 5px; background: color-mix(in srgb, var(--text) 12%, transparent); }
 .chat-bubble.bot { background: var(--surface-2); border-bottom-left-radius: 4px; }
 .chat-bubble.mine { background: color-mix(in srgb, var(--accent-fill) 24%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent-fill) 50%, transparent); border-bottom-right-radius: 4px; }
 .chat-bubble.mine.is-error { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 9%, var(--surface)); }

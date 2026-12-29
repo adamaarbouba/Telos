@@ -234,7 +234,7 @@ export default function ChatWidget() {
                     m.role === "bot" ? (
                       <div key={m.id} className={`chat-row bot${m.first ? " first" : ""}${m.last ? " last" : ""}`}>
                         <div className="chat-bubble bot">
-                          <p><BotText text={m.text} onNavigate={closeIfMobile} /></p>
+                          <div className="chat-md"><BotText text={m.text} onNavigate={closeIfMobile} /></div>
                         </div>
                         <span className="chat-time">{time(m.at)}</span>
                       </div>
