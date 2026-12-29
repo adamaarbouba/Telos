@@ -5,9 +5,12 @@ import { useConfirm } from "../components/dash/Confirm";
 import { collapse } from "../components/dash/fx";
 import { Button, ErrorText, Pager, useAction } from "../components/ui";
 import { useList } from "../hooks";
+import { useI18n } from "../i18n";
 
 /** A list with an inline "add" form and a delete button, for any simple resource. */
 export default function Resource({ path, noun, title, sub, fields, canDelete = true }) {
+  const { t } = useI18n();
+  const r = (k, vars) => t(`resource.${noun}.${k}`, vars);
   const [page, setPage] = useState(1);
   const list = useList(path, { page, size: 10 });
   const [open, setOpen] = useState(false);
@@ -30,7 +33,7 @@ export default function Resource({ path, noun, title, sub, fields, canDelete = t
   }
 
   const remove = async (row) => {
-    const sure = await ask({ title: `Delete this ${noun}?`, text: `${title(row)} will be removed. This cannot be undone.`, yes: "Delete", no: "Cancel" });
+    const sure = await ask({ title: r("deleteTitle"), text: t("confirm.deleteText", { name: title(row) }), yes: t("confirm.yes"), no: t("confirm.no") });
     if (!sure) return;
     run(async () => {
       await api(`${path}/${row.id}`, { method: "DELETE" });
@@ -42,10 +45,10 @@ export default function Resource({ path, noun, title, sub, fields, canDelete = t
   return (
     <section>
       {confirmNode}
-      <Button solid onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Close" : `Add ${noun}`}</Button>
+      <Button solid onClick={() => setOpen(!open)} aria-expanded={open}>{open ? t("resource.close") : r("add")}</Button>
       <Collapsible open={open}>
         <form className="card form-card" onSubmit={add}>
-          <h2 className="card-title">New {noun}</h2>
+          <h2 className="card-title">{r("new")}</h2>
           <div className="ff-grid">
             {fields.filter((f) => !f.when || f.when(form)).map((f) => (
               <FormField key={f.key} label={f.label} type={f.type ?? "text"} as={f.select ? "select" : undefined} options={f.select}
@@ -54,7 +57,7 @@ export default function Resource({ path, noun, title, sub, fields, canDelete = t
           </div>
           <div className="form-foot">
             <ErrorText>{error}</ErrorText>
-            <button className="btn solid" disabled={busy}>Save {noun}</button>
+            <button className="btn solid" disabled={busy}>{r("save")}</button>
           </div>
         </form>
       </Collapsible>
@@ -65,16 +68,16 @@ export default function Resource({ path, noun, title, sub, fields, canDelete = t
         <div>
           {list.data.items.length ? (
             <div className="dtable" role="list" ref={table}>
-              {list.data.items.map((r, i) => (
-                <div className="lrow" role="listitem" key={r.id} data-rid={r.id} style={{ "--i": Math.min(i, 10) }}>
-                  <span className="lno">#{r.id}</span>
-                  <div className="lbody"><div className="lname">{title(r)}</div><div className="lsub">{sub(r)}</div></div>
-                  {canDelete && <button type="button" className="btn small danger" disabled={busy} onClick={() => remove(r)} aria-label={`Delete ${noun} ${title(r)}`}>Delete</button>}
+              {list.data.items.map((row, i) => (
+                <div className="lrow" role="listitem" key={row.id} data-rid={row.id} style={{ "--i": Math.min(i, 10) }}>
+                  <span className="lno">#{row.id}</span>
+                  <div className="lbody"><div className="lname">{title(row)}</div><div className="lsub">{sub(row)}</div></div>
+                  {canDelete && <button type="button" className="btn small danger" disabled={busy} onClick={() => remove(row)} aria-label={r("deleteAria", { name: title(row) })}>{t("common.delete")}</button>}
                 </div>
               ))}
             </div>
           ) : (
-            <Empty title={`No ${noun} yet.`} text={`Use the button above to add the first one.`} />
+            <Empty title={r("empty")} text={t("resource.emptyText")} />
           )}
           <Pager page={page} setPage={setPage} pages={list.data.pages} />
         </div>

@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Arrow } from "../Icon";
+import { useI18n } from "../../i18n";
 import { FORMAT } from "./data";
 
 /** Tracking number input and Track button. Goes to /suivi/<number>. */
@@ -8,6 +9,7 @@ export default function TrackForm({ id }) {
   const [numero, setNumero] = useState("");
   const [scanning, setScanning] = useState(false);
   const navigate = useNavigate();
+  const { t } = useI18n();
   const input = useRef(null);
   const clean = numero.trim();
   const odd = clean.length > 0 && !FORMAT.test(clean);
@@ -23,13 +25,13 @@ export default function TrackForm({ id }) {
 
   return (
     <form className="pub-track" onSubmit={track} noValidate>
-      <label className="pub-label" htmlFor={id}>Tracking number</label>
+      <label className="pub-label" htmlFor={id}>{t("common.trackingNumber")}</label>
       <div className="pub-track-row">
-        <input id={id} ref={input} className="pub-input" value={numero} onChange={(e) => setNumero(e.target.value)} placeholder="SL-2026-000001" autoComplete="off" spellCheck="false" maxLength={40} aria-describedby={`${id}-hint`} />
-        <button className="pub-btn" disabled={scanning}>{scanning ? "Scanning" : "Track"} <Arrow dir="e" /></button>
+        <input id={id} ref={input} className="pub-input" value={numero} onChange={(e) => setNumero(e.target.value)} placeholder={t("track.placeholder")} autoComplete="off" spellCheck="false" maxLength={40} aria-describedby={`${id}-hint`} />
+        <button className="pub-btn" disabled={scanning}>{scanning ? t("track.scanning") : t("common.track")} <Arrow dir="e" /></button>
       </div>
       <p id={`${id}-hint`} className="pub-hint" aria-live="polite">
-        {odd ? "Unusual format, we will still look." : "Format SL-2026-000001. No account needed."}
+        {odd ? t("track.hintUnusual") : t("track.hintFormat")}
       </p>
     </form>
   );

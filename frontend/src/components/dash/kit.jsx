@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { reduced } from "../motion";
+import { useI18n } from "../../i18n";
 
 /** A figure that counts up from 0 (integer steps, ease out). Width is reserved so nothing jumps. */
 function Count({ value }) {
@@ -23,7 +24,8 @@ function Count({ value }) {
 }
 
 /** KPI cards. `load()` returns [{label, value, tone}] (tone: ok, info, warn or muted). Reloads when `tick` changes. */
-export function Tallies({ load, tick = 0, label = "Totals", n = 4 }) {
+export function Tallies({ load, tick = 0, label, n = 4 }) {
+  const { t } = useI18n();
   const [vals, setVals] = useState(null);
   useEffect(() => {
     let live = true;
@@ -32,11 +34,11 @@ export function Tallies({ load, tick = 0, label = "Totals", n = 4 }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tick]);
   return (
-    <dl className="kpis" aria-label={label}>
+    <dl className="kpis" aria-label={label ?? t("common.totals")}>
       {vals
         ? vals.map((v) => (
             <div key={v.label} className={`kpi ${v.tone ?? "muted"}`}>
-              <dt>{v.label}</dt>
+              <dt>{t(v.label)}</dt>
               <dd><Count value={v.value} /></dd>
             </div>
           ))
@@ -46,7 +48,7 @@ export function Tallies({ load, tick = 0, label = "Totals", n = 4 }) {
 }
 
 /** A plain underline tab bar with arrow key support. */
-export function Tabs({ tabs, value, onChange, label }) {
+export function Tabs({ tabs, value, onChange, label, labelOf = (t) => t }) {
   const onKey = (e) => {
     const i = tabs.indexOf(value);
     const n = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : null;
@@ -60,7 +62,7 @@ export function Tabs({ tabs, value, onChange, label }) {
     <div className="dtabs" role="tablist" aria-label={label} onKeyDown={onKey}>
       {tabs.map((t) => (
         <button key={t} id={`tab-${t}`} role="tab" type="button" aria-selected={value === t} tabIndex={value === t ? 0 : -1}
-          className={`dtab${value === t ? " on" : ""}`} onClick={() => onChange(t)}>{t}</button>
+          className={`dtab${value === t ? " on" : ""}`} onClick={() => onChange(t)}>{labelOf(t)}</button>
       ))}
     </div>
   );
@@ -106,13 +108,14 @@ export function Collapsible({ open, children, className = "" }) {
 }
 
 /** A labelled input or select. */
-export function FormField({ label, as, options, blank = "Choose", className = "", ...props }) {
+export function FormField({ label, as, options, blank, className = "", ...props }) {
+  const { t } = useI18n();
   return (
     <label className={`ff ${className}`}>
       <span>{label}</span>
       {as === "select" ? (
         <select {...props}>
-          <option value="">{blank}</option>
+          <option value="">{blank ?? t("common.choose")}</option>
           {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
       ) : (

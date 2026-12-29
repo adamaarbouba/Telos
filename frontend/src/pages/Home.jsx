@@ -3,36 +3,22 @@ import { Arrow } from "../components/Icon";
 import { Stamp, statusTone } from "../components/paper";
 import TrackForm from "../components/public/TrackForm";
 import { DispatchPreview, TrackingPreview } from "../components/public/Preview";
-import { MEANING, ORDER, label } from "../components/public/data";
+import { ORDER, label, meaning } from "../components/public/data";
+import { useI18n } from "../i18n";
 
-const ROLES = [
-  {
-    name: "Clients",
-    text: "Register parcels and follow each one from pickup to delivery. Anyone with a tracking number can check it, no account needed.",
-    to: "/login", cta: "Sign in to register parcels",
-  },
-  {
-    name: "Couriers",
-    text: "See today's route sheet, move each parcel to its next status, and upload a signed proof when it is delivered.",
-    to: "/login", cta: "Sign in to your route",
-  },
-  {
-    name: "Managers",
-    text: "Dispatch every parcel, assign couriers, manage clients, zones and accounts, and read what customers asked the chatbot.",
-    to: "/login", cta: "Sign in to dispatch",
-  },
-];
+const ROLES = ["client", "courier", "manager"];
 
 export default function Home() {
+  const { t } = useI18n();
   return (
     <>
       <section className="pub-hero" aria-labelledby="hero-title">
         <div className="pub-hero-copy">
-          <p className="pub-kicker">Parcel delivery management</p>
-          <h1 id="hero-title" className="pub-h1">Track every parcel, from pickup to <span className="accent">delivery</span>.</h1>
-          <p className="pub-sub">Telos is a delivery platform. Clients track their parcels, couriers update the route, and managers dispatch the work.</p>
+          <p className="pub-kicker">{t("home.kicker")}</p>
+          <h1 id="hero-title" className="pub-h1">{t("home.titleBefore")} <span className="accent">{t("home.titleAccent")}</span>{t("home.titleAfter")}</h1>
+          <p className="pub-sub">{t("home.sub")}</p>
           <TrackForm id="track-hero" />
-          <p className="pub-alt">Work with Telos? <Link to="/login">Sign in <Arrow dir="e" /></Link></p>
+          <p className="pub-alt">{t("home.altQuestion")} <Link to="/login">{t("home.altLink")} <Arrow dir="e" /></Link></p>
         </div>
         <div className="pub-hero-preview">
           <TrackingPreview />
@@ -41,28 +27,28 @@ export default function Home() {
       </section>
 
       <section className="pub-sec" aria-labelledby="how-title">
-        <p className="pub-kicker">How it works</p>
-        <h2 id="how-title" className="pub-h2">Five statuses, one clear path</h2>
+        <p className="pub-kicker">{t("home.howKicker")}</p>
+        <h2 id="how-title" className="pub-h2">{t("home.howTitle")}</h2>
         <ol className="pub-flow">
           {ORDER.map((s, i) => (
             <li key={s}>
               <span className="pub-flow-n">0{i + 1}</span>
               <Stamp small tone={statusTone(s)}>{label(s)}</Stamp>
-              <p>{MEANING[s]}</p>
+              <p>{meaning(s)}</p>
             </li>
           ))}
         </ol>
       </section>
 
       <section className="pub-sec" aria-labelledby="who-title">
-        <p className="pub-kicker">Who it is for</p>
-        <h2 id="who-title" className="pub-h2">One platform, three roles</h2>
+        <p className="pub-kicker">{t("home.whoKicker")}</p>
+        <h2 id="who-title" className="pub-h2">{t("home.whoTitle")}</h2>
         <div className="pub-roles">
           {ROLES.map((r) => (
-            <article key={r.name} className="pub-role">
-              <h3>{r.name}</h3>
-              <p>{r.text}</p>
-              <Link to={r.to} className="pub-link">{r.cta} <Arrow dir="e" /></Link>
+            <article key={r} className="pub-role">
+              <h3>{t(`home.${r}Name`)}</h3>
+              <p>{t(`home.${r}Text`)}</p>
+              <Link to="/login" className="pub-link">{t(`home.${r}Cta`)} <Arrow dir="e" /></Link>
             </article>
           ))}
         </div>
@@ -70,8 +56,8 @@ export default function Home() {
 
       <section className="pub-band" aria-labelledby="band-title">
         <div>
-          <h2 id="band-title" className="pub-h2">Have a tracking number?</h2>
-          <p className="pub-sub">Enter it to see where the parcel is right now. Or <Link to="/login" className="pub-inline">sign in</Link> to manage deliveries.</p>
+          <h2 id="band-title" className="pub-h2">{t("home.bandTitle")}</h2>
+          <p className="pub-sub">{t("home.bandBefore")} <Link to="/login" className="pub-inline">{t("home.bandLink")}</Link> {t("home.bandAfter")}</p>
         </div>
         <TrackForm id="track-band" />
       </section>

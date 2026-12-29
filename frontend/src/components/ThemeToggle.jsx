@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useI18n } from "../i18n";
 import { getPref, setPref, nextPref, subscribe } from "../theme";
 
 // 24px grid, 1.75 stroke, round caps: same drawing style as the rest of the icons.
@@ -17,19 +18,20 @@ const ICONS = {
     </>
   ),
 };
-const LABEL = { light: "light", dark: "dark", system: "system" };
 
 export default function ThemeToggle() {
   const [pref, setLocal] = useState(getPref);
   useEffect(() => subscribe(setLocal), []);
+  const { t } = useI18n();
   const next = nextPref(pref);
+  const vars = { current: t(`theme.${pref}`), next: t(`theme.${next}`) };
   return (
     <button
       type="button"
       className="theme-toggle"
       onClick={() => setPref(next)}
-      aria-label={`Theme: ${LABEL[pref]}. Switch to ${LABEL[next]}`}
-      title={`Theme: ${LABEL[pref]} (click for ${LABEL[next]})`}
+      aria-label={t("theme.aria", vars)}
+      title={t("theme.title", vars)}
     >
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         {ICONS[pref]}

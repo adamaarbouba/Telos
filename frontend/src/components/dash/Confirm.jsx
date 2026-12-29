@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useI18n } from "../../i18n";
 
 /** An in-app replacement for window.confirm.
  *  const [ask, confirmNode] = useConfirm();   if (!(await ask({ title, text, yes }))) return;   ...render {confirmNode} */
@@ -10,7 +11,11 @@ export function useConfirm() {
   return [ask, req ? <ConfirmDialog {...req} onAnswer={close} /> : null];
 }
 
-function ConfirmDialog({ title = "Are you sure?", text, yes = "Delete", no = "Cancel", onAnswer }) {
+function ConfirmDialog({ title, text, yes, no, onAnswer }) {
+  const { t } = useI18n();
+  title = title ?? t("confirm.defaultTitle");
+  yes = yes ?? t("confirm.yes");
+  no = no ?? t("confirm.no");
   const cancel = useRef(null);
   useEffect(() => {
     const prev = document.activeElement;

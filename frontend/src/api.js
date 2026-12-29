@@ -1,33 +1,35 @@
+import { translate } from "./i18n";
+
 const BASE = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
 export const getToken = () => localStorage.getItem("token");
 export const setToken = (token) =>
   token ? localStorage.setItem("token", token) : localStorage.removeItem("token");
 
-const FIELD = {
-  email: "Email", mot_de_passe: "Password", telephone: "Phone", nom: "Last name", prenom: "First name", adresse: "Address",
-  vehicule: "Vehicle", id_zone: "Zone", code_postal: "Postal code", role: "Role", id_livreur: "Courier",
-  id_client_expediteur: "Client", description: "Description", ville_destination: "Destination", priorite: "Priority", question: "Question",
+const label = (k) => {
+  const key = `errors.field.${k}`;
+  const v = translate(key);
+  return v === key ? k.charAt(0).toUpperCase() + k.slice(1).replace(/_/g, " ") : v;
 };
-const label = (k) => FIELD[k] ?? (k.charAt(0).toUpperCase() + k.slice(1).replace(/_/g, " "));
 const sentence = (t) => t.charAt(0).toUpperCase() + t.slice(1).replace(/\s+/g, " ").replace(/\.*$/, "");
 
 /** Turn one validation fragment into plain words. */
 function plainRule(msg) {
   const m = msg.replace(/^Value error,\s*/i, "");
-  if (/needs id_livreur only|needs id_client_expediteur only/i.test(m)) return "Link a courier to a courier account, a client to a client account, and nothing to a manager account";
-  if (/valid email/i.test(m)) return "Enter a valid email address";
-  const bytes = m.match(/at most (\d+) bytes/i); if (bytes) return `must be at most ${bytes[1]} characters`;
-  if (/field required|missing/i.test(m)) return "is required";
-  const least = m.match(/at least (\d+) character/i); if (least) return `must have at least ${least[1]} characters`;
-  const most = m.match(/at most (\d+) character/i); if (most) return `must have at most ${most[1]} characters`;
-  if (/valid (integer|number)/i.test(m)) return "must be a number";
-  if (/greater than|less than/i.test(m)) return "is out of range";
+  if (/needs id_livreur only|needs id_client_expediteur only/i.test(m)) return translate("errors.linkRule");
+  if (/valid email/i.test(m)) return translate("errors.validEmail");
+  const bytes = m.match(/at most (\d+) bytes/i); if (bytes) return translate("errors.maxChars", { n: bytes[1] });
+  if (/field required|missing/i.test(m)) return translate("errors.required");
+  const least = m.match(/at least (\d+) character/i); if (least) return translate("errors.minChars", { n: least[1] });
+  const most = m.match(/at most (\d+) character/i); if (most) return translate("errors.maxChars", { n: most[1] });
+  if (/valid (integer|number)/i.test(m)) return translate("errors.mustBeNumber");
+  if (/greater than|less than/i.test(m)) return translate("errors.outOfRange");
   return m;
 }
 
-/** A readable message for the screen. The API's own wording is kept when it is already a plain sentence. */
-export function friendlyError(status, message) {
+/** A readable message for the screen, in the current language. The API's own wording is kept when it is already a plain sentence.
+ *  The backend answers its auth errors in French, so those are replaced by dictionary texts. */
+export function friendlyError(status, message, { login = false } = {}) {
   if (status === 422 || /^(body|query|path)[.:]/.test(message)) {
     const parts = message.split(/;\s+(?=(?:body|query|path)\b)/).map((part) => {
       const m = part.match(/^(?:body|query|path)(?:\.([\w.]+))?:\s*(.*)$/s);
@@ -40,9 +42,10 @@ export function friendlyError(status, message) {
     });
     return [...new Set(parts)].map((p) => p.replace(/\.?$/, ".")).join(" ");
   }
-  if (status === 403) return "You do not have permission to do this.";
-  if (status === 429) return "Too many requests. Try again in a minute.";
-  if (status >= 500) return "Something went wrong on our side. Try again in a moment.";
+  if (status === 401) return translate(login ? "errors.badLogin" : "errors.session");
+  if (status === 403) return translate(/propre fiche|r\u00e9serv\u00e9/i.test(message) ? "errors.denied" : "errors.forbidden");
+  if (status === 429) return translate("errors.tooMany");
+  if (status >= 500) return translate("errors.server");
   return message;
 }
 
@@ -67,14 +70,14 @@ export async function api(path, { method = "GET", body, form, file } = {}) {
   try {
     response = await fetch(BASE + path, { method, headers, body: payload });
   } catch {
-    throw new Error("The server cannot be reached");
+    throw Object.assign(new Error(translate("errors.unreachable")), { unreachable: true });
   }
   if (response.status === 204) return null;
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     if (response.status === 401 && token) window.dispatchEvent(new Event("session-expired"));
-    const message = typeof data.message === "string" ? data.message : "Something went wrong";
-    throw new Error(friendlyError(response.status, message));
+    const message = typeof data.message === "string" ? data.message : translate("errors.generic");
+    throw Object.assign(new Error(friendlyError(response.status, message, { login: path === "/auth/login" })), { status: response.status });
   }
   return data;
 }

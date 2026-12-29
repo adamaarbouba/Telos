@@ -4,28 +4,28 @@ import { api } from "../api";
 import { reduced } from "./motion";
 import BotText, { TRACK } from "./chat/BotText";
 import Ico from "./Icon";
+import { useI18n, translate } from "../i18n";
 
 const KEY = "telos-chat";
 const MAX = 500;
 const MIN = 2;
-const SUGGESTIONS = ["Where is my parcel?", "What does EN_STOCK mean?", "How do I track with a number?"];
-
-const time = (t) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const SUGGESTIONS = [["chat.suggestWhere", "chat.suggestWhere"], ["chat.suggestStatus", "chat.suggestStatus"], ["chat.suggestHow", "chat.suggestHowQuestion"]]; // [label key, question key]
+const keyFor = (lang) => `${KEY}-${lang}`; // one thread per language, so the two never mix
 const uid = () => Math.random().toString(36).slice(2, 9);
 
-function load() {
+function load(lang) {
   try {
-    const list = JSON.parse(sessionStorage.getItem(KEY)) || [];
+    const list = JSON.parse(sessionStorage.getItem(keyFor(lang))) || [];
     // a request cut by a reload can never finish
-    return list.map((m) => (m.status === "sending" ? { ...m, status: "error", error: "This did not go through." } : m));
+    return list.map((m) => (m.status === "sending" ? { ...m, status: "error", error: translate("chat.notSent", undefined, lang) } : m));
   } catch {
     return [];
   }
 }
 
-function friendly(message) {
-  if (/429|too many|trop|rate|limit/i.test(message)) return "Slow down a little, support is busy. Try again in a minute.";
-  return message || "Support could not answer. Try again.";
+function friendly(message, lang) {
+  if (/429|too many|trop|rate|limit/i.test(message)) return translate("chat.busy", undefined, lang);
+  return message || translate("chat.failed", undefined, lang);
 }
 
 const CHAT_ICON = { plus: "new-chat", down: "arrow-down" };
@@ -35,11 +35,19 @@ function Icon({ name, size = 18 }) {
 
 export default function ChatWidget() {
   const { pathname } = useLocation();
+  const { t, lang, fmtDate } = useI18n();
+  const langRef = useRef(lang);
+  langRef.current = lang;
+  const time = (at) => fmtDate(at, { hour: "2-digit", minute: "2-digit" });
   const routeNumber = matchPath("/suivi/:numero", pathname)?.params.numero?.toUpperCase() || null;
 
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const [messages, setMessages] = useState(load);
+  // the thread belongs to a language: switching language swaps to that language's own thread
+  const [thread, setThread] = useState(() => ({ lang, messages: load(lang) }));
+  if (thread.lang !== lang) setThread({ lang, messages: load(lang) });
+  const messages = thread.messages;
+  const setMessages = useCallback((fn) => setThread((s) => (s.lang !== langRef.current ? s : { ...s, messages: typeof fn === "function" ? fn(s.messages) : fn })), []);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [dismissed, setDismissed] = useState(null);
@@ -62,8 +70,8 @@ export default function ChatWidget() {
   ctxRef.current = context;
 
   useEffect(() => {
-    try { sessionStorage.setItem(KEY, JSON.stringify(messages.slice(-60))); } catch { /* storage may be blocked */ }
-  }, [messages]);
+    try { sessionStorage.setItem(keyFor(thread.lang), JSON.stringify(messages.slice(-60))); } catch { /* storage may be blocked */ }
+  }, [messages, thread.lang]);
 
   /* ---------- open and close ---------- */
   const openPanel = useCallback(() => { setMounted(true); setClosing(false); setOpen(true); setUnread(false); }, []);
@@ -125,9 +133,11 @@ export default function ChatWidget() {
   const ask = useCallback(async (question, existingId) => {
     const q = question.trim();
     if (q.length < MIN || q.length > MAX) return;
+    const L = langRef.current; // a reply that arrives after a language switch belongs to the old thread and is dropped
+    const put = (fn) => setThread((s) => (s.lang !== L ? s : { ...s, messages: fn(s.messages) }));
     const found = q.match(TRACK)?.[0]?.toUpperCase() || ctxRef.current;
     const id = existingId || uid();
-    setMessages((m) =>
+    put((m) =>
       existingId
         ? m.map((x) => (x.id === id ? { ...x, status: "sending", error: null } : x))
         : [...m, { id, role: "user", text: q, at: Date.now(), status: "sending" }]
@@ -135,15 +145,15 @@ export default function ChatWidget() {
     setBusy(true);
     stick.current = true;
     try {
-      const data = await api("/chatbot/messages", { method: "POST", body: { question: q, ...(found ? { numero_suivi: found } : {}) } });
+      const data = await api("/chatbot/messages", { method: "POST", body: { question: q, langue: L, ...(found ? { numero_suivi: found } : {}) } });
       const rid = uid();
-      setMessages((m) => [
+      put((m) => [
         ...m.map((x) => (x.id === id ? { ...x, status: "sent" } : x)),
-        { id: rid, role: "bot", text: data.reponse || "I have nothing to add.", at: Date.now() },
+        { id: rid, role: "bot", text: data.reponse || translate("chat.noReply", undefined, L), at: Date.now() },
       ]);
       if (!openRef.current) setUnread(true);
     } catch (e) {
-      setMessages((m) => m.map((x) => (x.id === id ? { ...x, status: "error", error: friendly(e.message) } : x)));
+      put((m) => m.map((x) => (x.id === id ? { ...x, status: "error", error: friendly(e.message, L) } : x)));
     } finally {
       setBusy(false);
     }
@@ -167,10 +177,7 @@ export default function ChatWidget() {
   }, [ask, openPanel]);
 
   const clear = () => { setMessages([]); setDraft(""); area.current?.focus(); };
-  const suggest = (label) => {
-    if (label === "How do I track with a number?") ask("How do I track a parcel with a tracking number?");
-    else ask(label);
-  };
+  const suggest = (questionKey) => ask(t(questionKey));
 
   const left = MAX - draft.length;
   const hasDraft = draft.trim().length >= MIN;
@@ -185,39 +192,39 @@ export default function ChatWidget() {
         type="button"
         className={`chat-launcher${open ? " is-away" : ""}`}
         onClick={openPanel}
-        aria-label="Open Telos support chat"
+        aria-label={t("chat.openAria")}
         aria-expanded={open}
         aria-controls="chat-panel"
         tabIndex={open ? -1 : 0}
       >
         <Icon name="chat" size={20} />
-        <span className="chat-launcher-label">Ask Telos</span>
-        {unread && <span className="chat-unread" aria-label="New reply" />}
+        <span className="chat-launcher-label">{t("chat.launcher")}</span>
+        {unread && <span className="chat-unread" aria-label={t("chat.newReply")} />}
       </button>
 
       {mounted && (
-        <section ref={panel} id="chat-panel" className={`chat-panel${closing ? " is-closing" : ""}`} role="dialog" aria-label="Telos support" onAnimationEnd={onPanelAnimEnd}>
+        <section ref={panel} id="chat-panel" className={`chat-panel${closing ? " is-closing" : ""}`} role="dialog" aria-label={t("chat.panelAria")} onAnimationEnd={onPanelAnimEnd}>
           <header className="chat-head">
             <div className="chat-head-title">
-              <span className="chat-name">Telos support</span>
-              <span className="chat-sub">Ask about tracking, statuses or how Telos works</span>
+              <span className="chat-name">{t("chat.title")}</span>
+              <span className="chat-sub">{t("chat.subtitle")}</span>
             </div>
-            <button type="button" className="chat-hbtn" onClick={clear} disabled={!messages.length} title="Start a new chat" aria-label="Start a new chat">
+            <button type="button" className="chat-hbtn" onClick={clear} disabled={!messages.length} title={t("chat.newChat")} aria-label={t("chat.newChat")}>
               <Icon name="plus" />
             </button>
-            <button type="button" className="chat-hbtn" onClick={closePanel} aria-label="Close chat (Esc)">
+            <button type="button" className="chat-hbtn" onClick={closePanel} aria-label={t("chat.closeAria")}>
               <Icon name="close" />
             </button>
           </header>
 
           <div className="chat-body">
-            <div ref={list} data-lenis-prevent className="chat-list" onScroll={onScroll} aria-live="polite" aria-relevant="additions text" role="log" aria-label="Conversation">
+            <div ref={list} data-lenis-prevent className="chat-list" onScroll={onScroll} aria-live="polite" aria-relevant="additions text" role="log" aria-label={t("chat.conversation")}>
               {!messages.length ? (
                 <div className="chat-empty">
-                  <p className="chat-greeting"><strong>Hi, how can we help?</strong><span>Ask about a parcel, a status, or paste a tracking number.</span></p>
+                  <p className="chat-greeting"><strong>{t("chat.greetingTitle")}</strong><span>{t("chat.greetingText")}</span></p>
                   <div className="chat-chip-row">
-                    {SUGGESTIONS.map((label) => (
-                      <button key={label} type="button" className="chat-suggest" onClick={() => suggest(label)}>{label}</button>
+                    {SUGGESTIONS.map(([label, question]) => (
+                      <button key={label} type="button" className="chat-suggest" onClick={() => suggest(question)}>{t(label)}</button>
                     ))}
                   </div>
                 </div>
@@ -239,17 +246,17 @@ export default function ChatWidget() {
                         {m.status === "error" ? (
                           <div className="chat-fail" role="alert">
                             <span>{m.error}</span>
-                            <button type="button" onClick={() => ask(m.text, m.id)} disabled={busy}>Retry</button>
+                            <button type="button" onClick={() => ask(m.text, m.id)} disabled={busy}>{t("common.retry")}</button>
                           </div>
                         ) : (
-                          <span className="chat-time">{m.status === "sending" ? "Sending" : time(m.at)}</span>
+                          <span className="chat-time">{m.status === "sending" ? t("chat.sending") : time(m.at)}</span>
                         )}
                       </div>
                     )
                   )}
                   {busy && (
                     <div className="chat-row bot first last">
-                      <div className="chat-bubble bot chat-typing" role="status" aria-label="Support is typing">
+                      <div className="chat-bubble bot chat-typing" role="status" aria-label={t("chat.typing")}>
                         <i /><i /><i />
                       </div>
                     </div>
@@ -259,7 +266,7 @@ export default function ChatWidget() {
             </div>
             {newBelow && (
               <button type="button" className="chat-jump" onClick={() => { stick.current = true; scrollDown(); }}>
-                <Icon name="down" size={14} /> New message
+                <Icon name="down" size={14} /> {t("chat.newMessage")}
               </button>
             )}
           </div>
@@ -268,15 +275,15 @@ export default function ChatWidget() {
             {context && (
               <div className="chat-context">
                 <span className="chat-context-chip">
-                  Parcel {context}
-                  <button type="button" onClick={() => setDismissed(context)} aria-label={`Remove parcel ${context} from the context`}>
+                  {t("chat.contextChip", { number: context })}
+                  <button type="button" onClick={() => setDismissed(context)} aria-label={t("chat.removeContext", { number: context })}>
                     <Icon name="close" size={12} />
                   </button>
                 </span>
               </div>
             )}
             <div className="chat-composer">
-              <label htmlFor="chat-input" className="sr-only">Your question</label>
+              <label htmlFor="chat-input" className="sr-only">{t("chat.yourQuestion")}</label>
               <textarea
                 id="chat-input"
                 ref={area}
@@ -284,18 +291,18 @@ export default function ChatWidget() {
                 value={draft}
                 maxLength={MAX}
                 disabled={busy}
-                placeholder={busy ? "Waiting for a reply..." : "Type your question"}
+                placeholder={busy ? t("chat.waiting") : t("chat.placeholder")}
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); }
                 }}
               />
-              <button type="button" className="chat-send" onClick={submit} disabled={busy || !hasDraft} aria-label="Send">
+              <button type="button" className="chat-send" onClick={submit} disabled={busy || !hasDraft} aria-label={t("chat.send")}>
                 <Icon name="send" />
               </button>
             </div>
             <div className="chat-meta">
-              <span>Enter to send, Shift+Enter for a new line</span>
+              <span>{t("chat.hint")}</span>
               <span className={`chat-count${left <= 80 ? " show" : ""}${left <= 20 ? " warn" : left <= 50 ? " mid" : ""}`} aria-hidden={left > 80}>{left}</span>
             </div>
           </footer>

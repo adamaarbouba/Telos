@@ -65,7 +65,10 @@ export function I18nProvider({ children }) {
     setLangState(next);
   }, []);
 
-  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = translate("meta.title", undefined, lang);
+  }, [lang]);
 
   const value = useMemo(() => ({
     lang,

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Icon, { Arrow } from "./Icon";
+import { useI18n } from "../i18n";
 
 /** Dashboard page header: small role label and email, a plain title, one line of text. */
 export function PageHead({ meta, title, children }) {
@@ -43,12 +44,13 @@ export function useAction() {
 }
 
 export function Pager({ page, setPage, pages }) {
+  const { t } = useI18n();
   if (pages <= 1) return null;
   return (
     <div className="pager">
-      <Button small disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
+      <Button small disabled={page <= 1} onClick={() => setPage(page - 1)}>{t("common.previous")}</Button>
       <span>{page} / {pages}</span>
-      <Button small disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</Button>
+      <Button small disabled={page >= pages} onClick={() => setPage(page + 1)}>{t("common.next")}</Button>
     </div>
   );
 }

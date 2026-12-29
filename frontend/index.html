@@ -11,6 +11,9 @@
         try { var v = localStorage.getItem("telos-theme"); if (v === "light" || v === "dark" || v === "system") t = v; } catch (e) {}
         var light = t === "light" || (t === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches);
         var r = document.documentElement;
+        var lg = "en";
+        try { var l = localStorage.getItem("telos-lang"); lg = l === "fr" || l === "en" ? l : ((navigator.language || "").toLowerCase().indexOf("fr") === 0 ? "fr" : "en"); } catch (e) {}
+        r.lang = lg;
         r.setAttribute("data-theme", light ? "light" : "dark");
         r.style.colorScheme = light ? "light" : "dark";
         var m = document.querySelector('meta[name="theme-color"]');

@@ -13,15 +13,18 @@ import "./type.css";
 import { AuthProvider } from "./auth";
 import App from "./App";
 import { initTheme } from "./theme";
+import { I18nProvider } from "./i18n";
 
 initTheme();
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <BrowserRouter>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
-    </BrowserRouter>
+    <I18nProvider>
+      <BrowserRouter>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </BrowserRouter>
+    </I18nProvider>
   </React.StrictMode>
 );
