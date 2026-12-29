@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -8,6 +9,7 @@ class QuestionChatbot(BaseModel):
 
     question: str = Field(min_length=2, max_length=500)
     numero_suivi: str | None = None
+    langue: Literal["fr", "en"] = "fr"
 
 
 class ReponseChatbot(BaseModel):

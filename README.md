@@ -85,7 +85,7 @@ top-level service method commits, so a change and its history line are saved tog
 ## Chatbot
 
 `POST /chatbot/messages` with `{"question": "...", "numero_suivi": "SL-2026-000001"}`
-(`numero_suivi` is optional). The model only receives the public tracking information, never
+(`numero_suivi` is optional). An optional `"langue": "fr" | "en"` (default `fr`) picks the language of the system prompt and of the answer. The model only receives the public tracking information, never
 a name, phone, address or comment. Questions and answers are saved and the gestionnaire reads
 them with `GET /chatbot/echanges`.
 

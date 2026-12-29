@@ -23,12 +23,12 @@ class ChatbotServiceImpl(ChatbotService):
         self.repository = repository
 
     def repondre(self, data: QuestionChatbot) -> ReponseChatbot:
-        messages = [{"role": "system", "content": lire_prompt_systeme()}]
+        messages = [{"role": "system", "content": lire_prompt_systeme(data.langue)}]
         if data.numero_suivi:
             # unknown number: 404 here, the model is not called
             colis, etapes = self.colis_service.suivre(data.numero_suivi)
             messages.append(
-                {"role": "system", "content": construire_contexte(colis, etapes)}
+                {"role": "system", "content": construire_contexte(colis, etapes, data.langue)}
             )
         messages.append({"role": "user", "content": data.question})
         reponse = self.client_ia.envoyer(messages)  # a failure here saves nothing
