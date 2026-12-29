@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
 import { Arrow } from "../components/Icon";
 import { useI18n } from "../i18n";
@@ -29,17 +29,25 @@ export default function Login() {
   }
 
   return (
-    <div className="pub-login">
-      <form key={shake} className={`pub-card${shake ? " shake" : ""}`} onSubmit={submit}>
-        <h1 className="pub-h2">{t("login.title")}</h1>
-        <p className="pub-sub">{t("login.sub")}</p>
-        <label className="pub-label" htmlFor="login-email">{t("common.email")}</label>
-        <input id="login-email" className="pub-input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="username" />
-        <label className="pub-label" htmlFor="login-password">{t("common.password")}</label>
-        <input id="login-password" className="pub-input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
-        <div className="pub-error"><ErrorText>{error}</ErrorText></div>
-        <button className="pub-btn" disabled={busy}>{busy ? t("login.checking") : t("login.submit")} <Arrow dir="e" /></button>
-      </form>
+    <div className="lg">
+      <section className="lg-panel" aria-hidden={false}>
+        <div className="lg-panel-in">
+          <p className="lg-kicker">{t("common.tagline")}</p>
+          <h1 id="lg-title" className="lg-title">{t("login.title")}</h1>
+          <p className="lg-sub">{t("login.sub")}</p>
+        </div>
+      </section>
+      <section className="lg-formwrap">
+        <form key={shake} className={`lg-form${shake ? " shake" : ""}`} onSubmit={submit} aria-labelledby="lg-title">
+          <label className="pub-label" htmlFor="login-email">{t("common.email")}</label>
+          <input id="login-email" className="pub-input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="username" />
+          <label className="pub-label" htmlFor="login-password">{t("common.password")}</label>
+          <input id="login-password" className="pub-input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
+          <div className="pub-error"><ErrorText>{error}</ErrorText></div>
+          <button className="pub-btn" disabled={busy}>{busy ? t("login.checking") : t("login.submit")} <Arrow dir="e" /></button>
+          <p className="lg-alt"><Link to="/" className="pub-link">{t("nav.trackParcel")} <Arrow dir="e" /></Link></p>
+        </form>
+      </section>
     </div>
   );
 }

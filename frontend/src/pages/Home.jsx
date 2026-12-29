@@ -1,65 +1,69 @@
 import { Link } from "react-router-dom";
-import { Arrow } from "../components/Icon";
-import { Stamp, statusTone } from "../components/paper";
 import TrackForm from "../components/public/TrackForm";
-import { DispatchPreview, TrackingPreview } from "../components/public/Preview";
-import { ORDER, label, meaning } from "../components/public/data";
+import { Arrow } from "../components/Icon";
+import { SplitTitle, Reveal } from "../components/motion";
 import { useI18n } from "../i18n";
 
+const STEPS = ["CREE", "COLLECTE", "EN_STOCK", "EN_TRANSIT", "LIVRE"];
 const ROLES = ["client", "courier", "manager"];
 
 export default function Home() {
   const { t } = useI18n();
   return (
     <>
-      <section className="pub-hero" aria-labelledby="hero-title">
-        <div className="pub-hero-copy">
-          <p className="pub-kicker">{t("home.kicker")}</p>
-          <h1 id="hero-title" className="pub-h1">{t("home.titleBefore")} <span className="accent">{t("home.titleAccent")}</span>{t("home.titleAfter")}</h1>
-          <p className="pub-sub">{t("home.sub")}</p>
-          <TrackForm id="track-hero" />
-          <p className="pub-alt">{t("home.altQuestion")} <Link to="/login">{t("home.altLink")} <Arrow dir="e" /></Link></p>
-        </div>
-        <div className="pub-hero-preview">
-          <TrackingPreview />
-          <DispatchPreview />
-        </div>
-      </section>
-
-      <section className="pub-sec" aria-labelledby="how-title">
-        <p className="pub-kicker">{t("home.howKicker")}</p>
-        <h2 id="how-title" className="pub-h2">{t("home.howTitle")}</h2>
-        <ol className="pub-flow">
-          {ORDER.map((s, i) => (
-            <li key={s}>
-              <span className="pub-flow-n">0{i + 1}</span>
-              <Stamp small tone={statusTone(s)}>{label(s)}</Stamp>
-              <p>{meaning(s)}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="pub-sec" aria-labelledby="who-title">
-        <p className="pub-kicker">{t("home.whoKicker")}</p>
-        <h2 id="who-title" className="pub-h2">{t("home.whoTitle")}</h2>
-        <div className="pub-roles">
-          {ROLES.map((r) => (
-            <article key={r} className="pub-role">
-              <h3>{t(`home.${r}Name`)}</h3>
-              <p>{t(`home.${r}Text`)}</p>
-              <Link to="/login" className="pub-link">{t(`home.${r}Cta`)} <Arrow dir="e" /></Link>
-            </article>
-          ))}
+      {/* 1. Hero: full-width photo, headline over it, tracking box on top */}
+      <section className="hero" aria-labelledby="hero-title">
+        <img className="hero-photo" src="/hero-van.webp" alt="" width="1672" height="941" fetchPriority="high" />
+        <div className="hero-shade" aria-hidden="true" />
+        <div className="shell hero-body">
+          <p className="hero-kicker">{t("home.kicker")}</p>
+          <div id="hero-title">
+            <SplitTitle text={`${t("home.titleBefore")}`} script={`${t("home.titleAccent")}${t("home.titleAfter")}`} />
+          </div>
+          <TrackForm id="track-hero" hint={false} />
         </div>
       </section>
 
-      <section className="pub-band" aria-labelledby="band-title">
-        <div>
-          <h2 id="band-title" className="pub-h2">{t("home.bandTitle")}</h2>
-          <p className="pub-sub">{t("home.bandBefore")} <Link to="/login" className="pub-inline">{t("home.bandLink")}</Link> {t("home.bandAfter")}</p>
+      {/* 2. Five statuses, one path */}
+      <section className="bleed paper-band" aria-labelledby="how-title">
+        <div className="shell">
+          <Reveal>
+            <p className="band-kicker">{t("home.howKicker")}</p>
+            <h2 id="how-title" className="band-title">{t("home.howTitle")}</h2>
+          </Reveal>
+          <ol className="steps">
+            {STEPS.map((s, i) => (
+              <li key={s}>
+                <Reveal delay={i * 0.06}>
+                  <span className="step-n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                  <h3 className="step-name">{t(`statuses.${s}`)}</h3>
+                  <p className="step-text">{t(`meanings.${s}`)}</p>
+                </Reveal>
+              </li>
+            ))}
+          </ol>
         </div>
-        <TrackForm id="track-band" />
+      </section>
+
+      {/* 3. Three roles */}
+      <section className="bleed dark-band" aria-labelledby="who-title">
+        <div className="shell">
+          <Reveal>
+            <p className="band-kicker">{t("home.whoKicker")}</p>
+            <h2 id="who-title" className="band-title">{t("home.whoTitle")}</h2>
+          </Reveal>
+          <ul className="roles">
+            {ROLES.map((r, i) => (
+              <li key={r}>
+                <Reveal className="role-card" delay={i * 0.08}>
+                  <h3 className="role-name">{t(`home.${r}Name`)}</h3>
+                  <p className="role-text">{t(`home.${r}Text`)}</p>
+                  <Link to="/login" className="role-cta">{t(`home.${r}Cta`)} <Arrow dir="e" /></Link>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
     </>
   );

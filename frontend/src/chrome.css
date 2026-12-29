@@ -1,0 +1,28 @@
+/* Header and footer: always near-black with white text and one yellow button, in both themes.
+   The local variables re-theme everything inside (links, toggles, focus ring). */
+.site-header, .site-footer {
+  --text: #f1efe9; --muted: #a3abb8; --line: rgba(241,239,233,.14); --line-strong: rgba(241,239,233,.4);
+  --accent: #f2c230; --accent-soft: rgba(242,194,48,.14); --focus: #8ab4e8;
+  background: #0e1014; color: var(--text);
+}
+.site-header { border-bottom: 1px solid var(--line); backdrop-filter: none; }
+.nav { gap: 1.2rem; font-size: 0.95rem; }
+.nav a { color: #c3c9d3; }
+.nav a:hover, .nav a.active { color: #fff; }
+.nav a.nav-cta { background: #f2c230; color: #12151a; font-weight: 600; border: 0; border-radius: 6px; padding: 0.5rem 1.1rem; }
+.nav a.nav-cta:hover { background: #ffd24d; color: #12151a; }
+
+.site-footer { margin-top: 5rem; padding: 1.6rem 0; border-top: 4px solid #f2c230; }
+.site-footer .shell { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem 2rem; }
+.foot-brand { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; font-size: 0.88rem; color: var(--muted); }
+.foot-links { display: flex; gap: 1.4rem; flex-wrap: wrap; font-size: 0.9rem; }
+.foot-links a { color: #c3c9d3; }
+.foot-links a:hover { color: #fff; }
+.foot-copy { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 0.8rem; }
+.page:has(.hero) + .site-footer { margin-top: 0; }
+@media (max-width: 760px) { .site-footer { margin-top: 3.5rem; } }
+.foot-brand .brand { color: #fff; }
+@media (max-width: 560px) {
+  .nav { gap: 0.8rem; font-size: 0.88rem; }
+  .nav a[href="/"] { display: none; } /* "Track" is also in the footer; frees room for the toggles */
+}

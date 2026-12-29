@@ -24,7 +24,7 @@ export function apply() {
   root.setAttribute("data-theme", theme);
   root.style.colorScheme = theme;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", theme === "light" ? "#f5f7fb" : "#0a1020");
+  if (meta) meta.setAttribute("content", theme === "light" ? "#f4f6f8" : "#0e1014");
 }
 
 export function setPref(pref) {

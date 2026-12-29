@@ -1,0 +1,23 @@
+/* Login: a near-black panel with the title, next to the form on paper. Stacked on small screens. */
+.page:has(.lg) { max-width: none; padding-inline: 0; padding-top: 4.2rem; min-height: 0; }
+.lg { margin-inline: calc(50% - 50vw); width: 100vw; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: calc(100vh - 4.2rem); }
+.lg-panel { --text: #f1efe9; --muted: #a3abb8; background: #0e1014; color: var(--text); display: flex; align-items: flex-end; border-right: 6px solid #f2c230; padding: clamp(2.5rem, 6vw, 5rem) 1.5rem; }
+.lg-panel-in { width: 100%; max-width: 34rem; margin-left: auto; padding-right: clamp(0rem, 4vw, 3.5rem); }
+.lg-kicker { margin: 0 0 1.2rem; font-family: var(--mono); font-size: 0.76rem; letter-spacing: 0.16em; text-transform: uppercase; color: #f2c230; }
+.lg-title { margin: 0; color: #fff; font-size: clamp(3.4rem, 9vw, 8rem); line-height: 0.88; text-transform: uppercase; }
+.lg-sub { margin: 1.6rem 0 0; color: #d6dae1; font-size: 1.05rem; line-height: 1.55; max-width: 34ch; }
+
+.lg-formwrap { background: var(--bg); display: flex; align-items: center; padding: clamp(2.5rem, 6vw, 5rem) 1.5rem; }
+.lg-form { width: 100%; max-width: 26rem; padding-left: clamp(0rem, 4vw, 3.5rem); margin-right: auto; box-sizing: content-box; }
+.lg-form .pub-input { margin-bottom: 1.3rem; border-radius: 4px; border-width: 2px; padding: 0.9rem 1rem; }
+.lg-form .pub-btn { width: 100%; border-radius: 4px; padding: 1rem 1.3rem; font-size: 1.05rem; }
+.lg-alt { margin: 1.8rem 0 0; }
+.pub-error { min-height: 1.4rem; }
+.pub-error .error { margin: 0 0 1rem; font-family: var(--sans); font-size: 0.95rem; letter-spacing: 0; font-weight: 600; }
+
+@media (max-width: 800px) {
+  .lg { grid-template-columns: 1fr; min-height: 0; }
+  .lg-panel { padding-block: 3rem 2.2rem; border-right: 0; border-bottom: 6px solid #f2c230; }
+  .lg-panel-in { margin: 0; max-width: none; padding-right: 0; }
+  .lg-form { padding-left: 0; max-width: none; box-sizing: border-box; }
+}

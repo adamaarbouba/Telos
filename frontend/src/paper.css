@@ -11,7 +11,6 @@
 .ticket.plain { box-shadow: none; }
 .ticket .ink-mono { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .ticket .ink-serif { font-family: var(--serif); font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; line-height: 1; color: var(--text); }
-.ticket .ink-script { font-family: var(--sans); font-size: 0.85rem; color: var(--muted); }
 .ticket a { color: var(--text); }
 .tear { position: relative; border: 0; border-top: 1px solid var(--line); margin: 0; }
 
@@ -20,22 +19,19 @@
   --tone: var(--warn); --r: 0deg;
   display: inline-flex; align-items: center; gap: 0.45em; vertical-align: middle;
   color: var(--tone); background: color-mix(in srgb, var(--tone) 13%, transparent);
-  border: 1px solid color-mix(in srgb, var(--tone) 38%, transparent); border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent); border-radius: 3px;
   font-family: var(--mono); font-weight: 500; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1;
   padding: 0.42em 0.85em; white-space: nowrap; user-select: none;
 }
-.stamp::before { content: ""; width: 0.5em; height: 0.5em; border-radius: 50%; background: currentColor; flex: none; }
+.stamp::before { content: ""; width: 0.5em; height: 0.5em; border-radius: 1px; background: currentColor; flex: none; }
 .stamp.green { --tone: var(--ok); }
 .stamp.blue { --tone: var(--info); }
 .stamp.muted { --tone: var(--muted); }
 .stamp.small { font-size: 0.64rem; padding: 0.36em 0.7em; }
 .stamp.big { font-size: 0.82rem; padding: 0.55em 1.1em; }
-.stamp.on-dark { /* same look: chips already sit on dark */ }
 
 .barcode { display: block; height: 34px; width: 100%; color: var(--kraft-dark); }
 .barcode-num { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.2em; text-align: center; color: var(--muted); margin-top: 0.3rem; }
-
-.margin-note { color: var(--muted); }
 
 /* light theme: chip text gets a little of the ink mixed in so small labels stay above 4.5:1 */
 :root[data-theme="light"] .stamp { color: color-mix(in srgb, var(--tone) 72%, var(--text)); }

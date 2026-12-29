@@ -11,8 +11,8 @@ input, textarea, select { font-family: var(--sans); }
 
 /* one icon set: currentColor, round joins, sits on the text's middle. Nudges are 2px at most. */
 .ico { flex: none; display: inline-block; vertical-align: -0.15em; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s ease; }
-.pub-link, .foot-links a, .back, .pub-alt a, .pub-btn, .btn { align-items: center; }
-.foot-links a, .back, .pub-alt a { display: inline-flex; gap: 0.4em; }
+.pub-link, .foot-links a, .back, .pub-btn, .btn { align-items: center; }
+.foot-links a, .back { display: inline-flex; gap: 0.4em; }
 .btn .ico, .pub-btn .ico { vertical-align: 0; }
 a:hover > .ico-e, button:hover > .ico-e, a:hover .ico-e, button:hover .ico-e { transform: translateX(2px); }
 a:hover .ico-w, button:hover .ico-w { transform: translateX(-2px); }

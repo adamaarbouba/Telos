@@ -28,7 +28,7 @@ export default function Layout() {
     return () => { gsap.ticker.remove(tick); lenis.destroy(); };
   }, []);
 
-  useEffect(() => window.scrollTo(0, 0), [pathname]);
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
 
   const toTop = (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduced() ? "auto" : "smooth" }); };
   const signOut = (e) => { e.preventDefault(); logout(); };
@@ -56,6 +56,7 @@ export default function Layout() {
       <main className="page shell" key={pathname}>
         <Outlet />
       </main>
+      {pathname !== "/login" && (
       <footer className="site-footer">
         <div className="shell">
           <div className="foot-brand"><Link to="/" className="brand" aria-label={t("nav.homeAria")}><BrandMark /><span>Telos</span></Link><span className="muted">{t("common.tagline")}</span></div>
@@ -67,6 +68,7 @@ export default function Layout() {
           <p className="foot-copy">{t("nav.copyright")}</p>
         </div>
       </footer>
+      )}
       <ChatWidget />
     </>
   );

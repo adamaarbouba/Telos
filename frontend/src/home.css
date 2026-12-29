@@ -1,0 +1,67 @@
+/* Home. Full-bleed sections inside the page shell. The hero is a photo, so its colours are fixed
+   (white and safety yellow on a dark shade) and do not follow the theme. */
+html { overflow-x: clip; }
+.page:has(.hero) { padding-top: 4.2rem; }                 /* start right under the fixed header */
+.bleed, .hero { margin-inline: calc(50% - 50vw); width: 100vw; max-width: none; }
+.page:has(.hero) > .shell, .page:has(.hero) { max-width: none; padding-inline: 0; }
+
+/* ---- hero ---- */
+.hero { position: relative; isolation: isolate; min-height: clamp(34rem, 88vh, 52rem); display: flex; align-items: center; overflow: hidden; background: linear-gradient(180deg, #2f5fa5 0%, #d8913f 58%, #3a3a3c 100%); color: #fff; }
+.hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; z-index: -2; transform: translateX(14%); -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%); mask-image: linear-gradient(90deg, transparent 0, #000 22%); }
+.hero-shade { position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, rgba(14,16,20,.92) 0%, rgba(14,16,20,.78) 34%, rgba(14,16,20,.25) 62%, rgba(14,16,20,0) 80%),
+              linear-gradient(0deg, rgba(14,16,20,.55) 0%, rgba(14,16,20,0) 30%); }
+.hero-body { width: 100%; padding-block: 4rem; }
+.hero-kicker { margin: 0 0 1.2rem; font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: #f2c230; }
+.hero h1.title { max-width: 14ch; color: #fff; font-size: clamp(3rem, 6.2vw, 5.6rem); line-height: 0.9; text-transform: uppercase; }
+.hero .script { color: #f2c230; }
+.hero .letter-mask { padding-top: 0.2em; margin-top: -0.2em; } /* room for accents (À, É) inside the reveal mask */
+.hero .pub-track { margin-top: 2.2rem; max-width: 32rem; }
+.hero .pub-label { color: #e4e7ec; }
+.hero .pub-input { background: rgba(14,16,20,.72); border-color: rgba(255,255,255,.55); color: #fff; }
+.hero .pub-input::placeholder { color: #c3c9d3; opacity: 1; }
+.hero .pub-input:focus-visible { outline-color: #8ab4e8; border-color: #fff; }
+
+/* ---- shared band bits ---- */
+.bleed { padding-block: clamp(4rem, 9vw, 7rem); margin-top: 0; }
+.band-kicker { margin: 0 0 0.9rem; font-family: var(--mono); font-size: 0.76rem; letter-spacing: 0.16em; text-transform: uppercase; }
+.band-title { margin: 0; font-size: clamp(2.2rem, 5.4vw, 4.2rem); line-height: 0.95; text-transform: uppercase; max-width: 16ch; }
+
+/* ---- five statuses: paper band, hairline columns ---- */
+.paper-band { background: var(--bg); color: var(--text); }
+.paper-band .band-kicker { color: var(--muted); }
+.steps { list-style: none; margin: 3rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 2px solid var(--text); }
+.steps li { padding: 1.4rem 1.2rem 0 0; border-right: 1px solid var(--line); }
+.steps li + li { padding-left: 1.2rem; }
+.steps li:last-child { border-right: 0; }
+.step-n { display: block; font-family: var(--serif); font-weight: 800; font-size: clamp(3rem, 5.5vw, 4.6rem); line-height: 1; color: var(--accent); }
+.step-name { margin: 0.8rem 0 0.4rem; font-size: 1.5rem; text-transform: uppercase; }
+.step-text { margin: 0; color: var(--muted); line-height: 1.5; }
+
+/* ---- three roles: near-black band, yellow top edge ---- */
+.dark-band { background: #0e1014; color: #f1efe9; }
+:root[data-theme="dark"] .paper-band { background: var(--surface-2); }
+.dark-band .band-kicker { color: #a3abb8; }
+.roles { list-style: none; margin: 3rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
+.role-card { height: 100%; background: #1c222c; border-top: 6px solid #f2c230; padding: 1.8rem 1.6rem 1.6rem; display: flex; flex-direction: column; gap: 1rem; }
+.role-name { margin: 0; font-size: 2rem; text-transform: uppercase; color: #fff; }
+.role-text { margin: 0; color: #c3c9d3; line-height: 1.55; flex: 1; }
+.role-cta { display: inline-flex; align-items: center; gap: 0.5rem; color: #f2c230; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.role-cta:hover { color: #ffd24d; }
+.dark-band :focus-visible { outline-color: #8ab4e8; }
+
+@media (max-width: 960px) {
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps li { border-right: 0; border-bottom: 1px solid var(--line); padding: 1.4rem 1.2rem 1.4rem 0; }
+  .steps li + li { padding-left: 0; }
+  .roles { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  /* phone: photo on top, headline and form on the dark panel below it */
+  .hero { display: block; min-height: 0; background: #0e1014; }
+  .hero-photo { position: relative; inset: auto; display: block; width: 100%; height: 16rem; object-position: 42% 55%; transform: none; -webkit-mask-image: none; mask-image: none; }
+  .hero-shade { inset: 0 0 auto 0; height: 16rem; background: linear-gradient(0deg, #0e1014 0%, rgba(14,16,20,0) 45%); }
+  .hero-body { padding-block: 0.5rem 3rem; }
+  .hero h1.title { font-size: clamp(2.6rem, 13vw, 3.6rem); max-width: none; }
+  .steps { grid-template-columns: 1fr; }
+}
